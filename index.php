@@ -28,7 +28,7 @@ function on($key) { global $c; return !empty($c[$key]['show']); }
 
 $logo = image($g['logo'], 'assets/logo.png');
 $favicon = image($g['favicon'], 'assets/favicon.png', $logo);
-$banner = image($c['donate']['banner'], 'assets/donation-banner.webp', '');
+$banner = image($c['donate']['banner'], '', '');
 $scheme = (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off') ? 'https' : 'http';
 $base = $scheme . '://' . preg_replace('/[^A-Za-z0-9.\-:\[\]]/', '', $_SERVER['HTTP_HOST'] ?? 'localhost')
       . rtrim(str_replace('\\', '/', dirname($_SERVER['SCRIPT_NAME'])), '/') . '/';
