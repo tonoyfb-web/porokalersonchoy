@@ -177,7 +177,14 @@
         "title": "একতার বার্তা",
         "text": "“Together We Are Stronger” — এই বাণী সংগঠনের পরিচয়ের মূল ভাবনা তুলে ধরে।"
       }
-    ]
+    ],
+    "_style": {
+      "eyebrow": {
+        "size": 150,
+        "bold": "bold",
+        "underline": false
+      }
+    }
   },
   "callout": {
     "show": "1",
