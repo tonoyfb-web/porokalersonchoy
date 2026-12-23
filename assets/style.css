@@ -873,3 +873,7 @@ x-t { overflow-wrap:anywhere; }
 .gallery img { display:block; width:100%; aspect-ratio:4/3; object-fit:cover; }
 .gallery figcaption { padding:10px 14px; font-size:14px; color:var(--muted); text-align:center; }
 @media(max-width:700px) { .gallery { grid-template-columns:1fr 1fr; gap:10px; } }
+
+/* address box in the middle */
+.contact-grid { grid-template-columns:minmax(0,570px); justify-content:center; }
+.contactbox h3:empty { display:none; }
