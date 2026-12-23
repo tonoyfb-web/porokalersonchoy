@@ -285,19 +285,19 @@
     "show": "1",
     "eyebrow": "ফটো গ্যালারি",
     "heading": "গ্যালারি",
-    "intro": "আমাদের সংগঠনের কিছু মুহূর্ত।",
+    "intro": "আমাদের কার্যক্রমের কিছু মুহূর্ত।",
     "photos": [
       {
         "photo": "uploads/a4cf0b69ff5f426dd3d043c9.jpg",
-        "caption": ""
+        "caption": "২০২৫ ঈদ সামগ্রী"
       },
       {
         "photo": "uploads/0409ad18a2fad4547fdf441e.jpg",
-        "caption": ""
+        "caption": "২০২৫ ঈদ সামগ্রী"
       },
       {
         "photo": "uploads/dff1b10e3ba32227b5749e00.jpg",
-        "caption": ""
+        "caption": "২০২৪ ঈদ সামগ্রী"
       }
     ]
   }
