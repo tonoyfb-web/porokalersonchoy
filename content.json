@@ -311,7 +311,14 @@
         "label": "প্রতিষ্ঠাকাল",
         "value": "২০২২ ইং"
       }
-    ]
+    ],
+    "_style": {
+      "eyebrow": {
+        "size": 150,
+        "bold": "",
+        "underline": false
+      }
+    }
   },
   "faq": {
     "show": "1",
