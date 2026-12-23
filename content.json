@@ -249,7 +249,14 @@
         "number": "০১৯১৩-২২২৫২১",
         "details": ""
       }
-    ]
+    ],
+    "_style": {
+      "eyebrow": {
+        "size": 150,
+        "bold": "",
+        "underline": false
+      }
+    }
   },
   "contacts": {
     "show": "1",
