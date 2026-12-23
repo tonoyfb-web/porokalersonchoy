@@ -160,7 +160,6 @@ $base = $scheme . '://' . preg_replace('/[^A-Za-z0-9.\-:\[\]]/', '', $_SERVER['H
 <?php heading($s) ?>
 <?php if ($banner !== ''): ?>
 <?php elseif (!$s['accounts']): ?>
-<div class="donation-banner-card empty-banner">অনুদানের তথ্য শীঘ্রই যুক্ত করা হবে।</div>
 <?php endif ?>
 <?php if ($s['accounts']): ?>
 <div class="cards accounts">
