@@ -1,4 +1,4 @@
-# পরকালের সংঘ — Complete Website
+# পরকালের সঞ্চয় — Complete Website
 
 This is a complete Bengali-language static website for GitHub Pages.
 
