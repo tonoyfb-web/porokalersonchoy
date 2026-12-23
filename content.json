@@ -26,7 +26,8 @@
     "nav_journey": "প্রতিষ্ঠাকাল",
     "nav_donate": "অনুদান",
     "nav_contact": "অবস্থান",
-    "nav_contact_persons": "যোগাযোগ করুন"
+    "nav_contact_persons": "যোগাযোগ করুন",
+    "nav_gallery": "গ্যালারি"
   },
   "hero": {
     "badge": "✦ প্রতিষ্ঠিত : ২০২২ ইং",
@@ -277,6 +278,22 @@
       {
         "question": "সংগঠনের সঙ্গে কীভাবে যোগাযোগ করব?",
         "answer": "যোগাযোগ বিভাগে দেওয়া তিনজন দায়িত্বশীল ব্যক্তির ফোন নম্বরে সরাসরি কল করতে পারবেন।"
+      }
+    ]
+  },
+  "gallery": {
+    "show": "1",
+    "eyebrow": "ফটো গ্যালারি",
+    "heading": "গ্যালারি",
+    "intro": "আমাদের সংগঠনের কিছু মুহূর্ত।",
+    "photos": [
+      {
+        "photo": "uploads/a4cf0b69ff5f426dd3d043c9.jpg",
+        "caption": ""
+      },
+      {
+        "photo": "uploads/0409ad18a2fad4547fdf441e.jpg",
+        "caption": ""
       }
     ]
   }
