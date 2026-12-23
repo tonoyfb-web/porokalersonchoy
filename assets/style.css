@@ -860,3 +860,7 @@ transition:none!important;
 .links { flex-wrap:wrap; }
 }
 
+
+/* keep background colours alternating whatever the section order */
+main > section:nth-of-type(even) { background:#fff; }
+main > section:nth-of-type(odd):not(.hero) { background:var(--paper); }
