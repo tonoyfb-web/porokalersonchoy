@@ -1,6 +1,6 @@
 const SCHEMA = {
     "general": [
-        "সাধারণ তথ্য \/ General",
+        "সাধারণ তথ্য / General",
         {
             "site_name": [
                 "Organisation name",
@@ -23,7 +23,7 @@ const SCHEMA = {
                 "image"
             ],
             "page_title": [
-                "Page title (browser \/ Google)",
+                "Page title (browser / Google)",
                 "text"
             ],
             "copyright": [
@@ -33,8 +33,12 @@ const SCHEMA = {
         }
     ],
     "menu": [
-        "মেনু \/ Menu",
+        "মেনু / Menu",
         {
+            "order": [
+                "Menu and page section order (use the arrows, then press Save)",
+                "order"
+            ],
             "nav_home": [
                 "Home",
                 "text"
@@ -70,7 +74,7 @@ const SCHEMA = {
         }
     ],
     "hero": [
-        "প্রথম অংশ \/ Top banner",
+        "প্রথম অংশ / Top banner",
         {
             "badge": [
                 "Badge",
@@ -113,7 +117,7 @@ const SCHEMA = {
         }
     ],
     "about": [
-        "আমাদের সম্পর্কে \/ About",
+        "আমাদের সম্পর্কে / About",
         {
             "show": [
                 "Show this section on the website",
@@ -146,7 +150,7 @@ const SCHEMA = {
         }
     ],
     "mission": [
-        "লক্ষ্য ও মূল্যবোধ \/ Mission",
+        "লক্ষ্য ও মূল্যবোধ / Mission",
         {
             "show": [
                 "Show this section on the website",
@@ -185,7 +189,7 @@ const SCHEMA = {
         }
     ],
     "activities": [
-        "সেবার ক্ষেত্র \/ Services",
+        "সেবার ক্ষেত্র / Services",
         {
             "show": [
                 "Show this section on the website",
@@ -228,7 +232,7 @@ const SCHEMA = {
         }
     ],
     "values": [
-        "অঙ্গীকার \/ Values",
+        "অঙ্গীকার / Values",
         {
             "show": [
                 "Show this section on the website",
@@ -263,7 +267,7 @@ const SCHEMA = {
         }
     ],
     "journey": [
-        "পথচলা \/ History",
+        "পথচলা / History",
         {
             "show": [
                 "Show this section on the website",
@@ -302,7 +306,7 @@ const SCHEMA = {
         }
     ],
     "callout": [
-        "আহ্বান \/ Call-out box",
+        "আহ্বান / Call-out box",
         {
             "show": [
                 "Show this section on the website",
@@ -323,7 +327,7 @@ const SCHEMA = {
         }
     ],
     "donate": [
-        "অনুদান \/ Donation",
+        "অনুদান / Donation",
         {
             "show": [
                 "Show this section on the website",
@@ -366,7 +370,7 @@ const SCHEMA = {
         }
     ],
     "contacts": [
-        "যোগাযোগ ব্যক্তি \/ Contact people",
+        "যোগাযোগ ব্যক্তি / Contact people",
         {
             "show": [
                 "Show this section on the website",
@@ -405,7 +409,7 @@ const SCHEMA = {
         }
     ],
     "address": [
-        "ঠিকানা \/ Address",
+        "ঠিকানা / Address",
         {
             "show": [
                 "Show this section on the website",
@@ -444,7 +448,7 @@ const SCHEMA = {
         }
     ],
     "faq": [
-        "প্রশ্নোত্তর \/ FAQ",
+        "প্রশ্নোত্তর / FAQ",
         {
             "show": [
                 "Show this section on the website",

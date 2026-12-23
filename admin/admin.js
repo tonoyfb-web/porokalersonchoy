@@ -46,6 +46,9 @@ async function uploadImage(file) {
 }
 
 // ---------- Form ----------
+const MENU = ['nav_home', 'nav_about', 'nav_mission', 'nav_activities', 'nav_journey', 'nav_donate', 'nav_contact', 'nav_contact_persons'];
+// Saved order first; any button missing from it goes at the end.
+const menuOrder = saved => [...new Set([...(Array.isArray(saved) ? saved : []).filter(id => MENU.includes(id)), ...MENU])];
 function el(tag, props = {}, ...children) {
     const node = Object.assign(document.createElement(tag), props);
     node.append(...children);
@@ -78,7 +81,21 @@ function showSection(key) {
     form.replaceChildren();
     for (const [name, [label, type, sub]] of Object.entries(fields)) {
         const value = data[key][name];
-        if (type === 'list') {
+        if (type === 'order') {
+            const items = el('div', { className: 'items' }, ...menuOrder(value).map(id => {
+                const row = el('div', { className: 'item order' }, el('b', { textContent: data.menu[id] || id }));
+                for (const [text, move] of [['↑', 'up'], ['↓', 'down']]) {
+                    const b = el('button', { type: 'button', textContent: text, ariaLabel: 'Move ' + move });
+                    b.dataset.move = move;
+                    row.append(b);
+                }
+                row.dataset.id = id;
+                return row;
+            }));
+            const set = el('fieldset', {}, el('legend', { textContent: label }), items);
+            set.dataset.order = name;
+            form.append(set);
+        } else if (type === 'list') {
             const items = el('div', { className: 'items' }, ...(value || []).map(item => listItem(sub, item)));
             const add = el('button', { type: 'button', textContent: '+ Add new' });
             add.onclick = () => { items.append(listItem(sub, {})); dirty = true; };
@@ -102,7 +119,9 @@ async function collect() {
     const form = $('edit'), out = {};
     const input = (root, name) => root.querySelector(`[name="${name}"]`);
     for (const [name, [, type, sub]] of Object.entries(SCHEMA[current][1])) {
-        if (type === 'list') {
+        if (type === 'order') {
+            out[name] = [...form.querySelectorAll(`[data-order="${name}"] .item`)].map(row => row.dataset.id);
+        } else if (type === 'list') {
             out[name] = [...form.querySelectorAll(`[data-list="${name}"] .item`)]
                 .map(item => Object.fromEntries(Object.keys(sub).map(k => [k, input(item, k).value.trim()])))
                 .filter(item => Object.values(item).some(Boolean));
