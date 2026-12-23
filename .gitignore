@@ -1,0 +1,8 @@
+# Private and live data: never commit these
+data/admin.php
+data/setup-code.php
+data/attempts.php
+data/content.php
+data/*.tmp.php
+uploads/*
+!uploads/.htaccess
