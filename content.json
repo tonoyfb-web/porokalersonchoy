@@ -180,7 +180,14 @@
         "title": "দায়িত্ব",
         "text": "সামর্থ্য অনুযায়ী অবদান"
       }
-    ]
+    ],
+    "_style": {
+      "eyebrow": {
+        "size": 150,
+        "bold": "",
+        "underline": false
+      }
+    }
   },
   "journey": {
     "show": "1",
