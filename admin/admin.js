@@ -1,36 +1,212 @@
-let next = Date.now();
-let dirty = false;
+const $ = id => document.getElementById(id);
+const STORE = 'ps_login:' + location.pathname;
+let session = null, data = null, current = 'general', dirty = false, busy = false;
 
-document.addEventListener('click', event => {
-    const button = event.target.closest('button');
-    if (!button) return;
-    if (button.classList.contains('add')) {
-        const box = button.closest('fieldset');
-        const html = box.querySelector('template').innerHTML.replaceAll('__i__', next++);
-        box.querySelector('.items').insertAdjacentHTML('beforeend', html);
-        box.querySelector('.items').lastElementChild.querySelector('input,textarea').focus();
-        dirty = true;
-        return;
+// ---------- GitHub ----------
+async function api(path, options = {}) {
+    const response = await fetch('https://api.github.com' + path, {
+        ...options, cache: 'no-store',
+        headers: { Authorization: 'Bearer ' + session.token, Accept: 'application/vnd.github+json' },
+    });
+    if (!response.ok) {
+        const messages = {
+            401: 'The token is wrong or has expired.',
+            403: 'GitHub refused. Check that the token has "Contents: Read and write".',
+            404: 'Not found. Check the username, repository, branch and token access.',
+            409: 'The repository changed while saving. Please press Save again.',
+        };
+        throw new Error(messages[response.status] || 'GitHub error ' + response.status);
     }
-    const item = button.closest('.item');
-    const move = button.dataset.move;
-    if (!item || !move) return;
+    return response.json();
+}
+const repoPath = () => `/repos/${encodeURIComponent(session.owner)}/${encodeURIComponent(session.repo)}`;
+const toBase64 = bytes => {
+    let text = '';
+    for (let i = 0; i < bytes.length; i += 32768) text += String.fromCharCode(...bytes.subarray(i, i + 32768));
+    return btoa(text);
+};
+async function readContent() {
+    const file = await api(`${repoPath()}/contents/content.json?ref=${encodeURIComponent(session.branch)}`);
+    const bytes = Uint8Array.from(atob(file.content.replace(/\n/g, '')), c => c.charCodeAt(0));
+    return { json: JSON.parse(new TextDecoder().decode(bytes)), sha: file.sha };
+}
+function writeFile(path, bytes, message, sha) {
+    return api(`${repoPath()}/contents/${path}`, {
+        method: 'PUT',
+        body: JSON.stringify({ message, content: toBase64(bytes), branch: session.branch, sha }),
+    });
+}
+async function uploadImage(file) {
+    const types = { 'image/jpeg': 'jpg', 'image/png': 'png', 'image/webp': 'webp', 'image/gif': 'gif' };
+    if (!types[file.type] || file.size > 2 * 1024 * 1024) throw new Error('Use a JPG, PNG, WEBP or GIF image under 2 MB.');
+    const name = Array.from(crypto.getRandomValues(new Uint8Array(12)), b => b.toString(16).padStart(2, '0')).join('');
+    const path = `uploads/${name}.${types[file.type]}`;
+    await writeFile(path, new Uint8Array(await file.arrayBuffer()), 'Upload image');
+    return path;
+}
+
+// ---------- Form ----------
+function el(tag, props = {}, ...children) {
+    const node = Object.assign(document.createElement(tag), props);
+    node.append(...children);
+    return node;
+}
+function field(label, type, value, name) {
+    if (type === 'check') return el('label', { className: 'check' }, el('input', { type: 'checkbox', name, checked: !!value }), ' ' + label);
+    const input = type === 'area' ? el('textarea', { rows: 3 }) : el('input', { type: 'text' });
+    input.name = name;
+    input.value = value || '';
+    return el('label', {}, label, input);
+}
+function listItem(fields, item) {
+    const button = (text, move, className = '') => {
+        const b = el('button', { type: 'button', textContent: text, className });
+        b.dataset.move = move;
+        return b;
+    };
+    return el('div', { className: 'item' },
+        el('div', { className: 'tools' }, button('↑', 'up'), button('↓', 'down'), button('Delete', 'remove', 'danger')),
+        ...Object.entries(fields).map(([key, f]) => field(f[0], f[1], item[key], key)));
+}
+function showSection(key) {
+    current = key;
+    dirty = false;
+    const [title, fields] = SCHEMA[key];
+    $('title').textContent = title;
+    $('message').hidden = true;
+    const form = $('edit');
+    form.replaceChildren();
+    for (const [name, [label, type, sub]] of Object.entries(fields)) {
+        const value = data[key][name];
+        if (type === 'list') {
+            const items = el('div', { className: 'items' }, ...(value || []).map(item => listItem(sub, item)));
+            const add = el('button', { type: 'button', textContent: '+ Add new' });
+            add.onclick = () => { items.append(listItem(sub, {})); dirty = true; };
+            const set = el('fieldset', {}, el('legend', { textContent: label }), items, add);
+            set.dataset.list = name;
+            form.append(set);
+        } else if (type === 'image') {
+            const box = el('div', { className: 'box' }, el('label', {}, label + ' (max 2 MB)',
+                el('input', { type: 'file', name, accept: 'image/jpeg,image/png,image/webp,image/gif' })));
+            if (value) box.append(el('img', { src: '../' + value, alt: '' }),
+                el('label', { className: 'check' }, el('input', { type: 'checkbox', name: 'remove_' + name }), ' Remove and use the original'));
+            form.append(box);
+        } else {
+            form.append(field(label, type, value, name));
+        }
+    }
+    form.append(el('div', { className: 'savebar' }, el('button', { className: 'primary', textContent: 'Save changes' })));
+    for (const tab of $('tabs').children) tab.classList.toggle('active', tab.dataset.key === key);
+}
+async function collect() {
+    const form = $('edit'), out = {};
+    const input = (root, name) => root.querySelector(`[name="${name}"]`);
+    for (const [name, [, type, sub]] of Object.entries(SCHEMA[current][1])) {
+        if (type === 'list') {
+            out[name] = [...form.querySelectorAll(`[data-list="${name}"] .item`)]
+                .map(item => Object.fromEntries(Object.keys(sub).map(k => [k, input(item, k).value.trim()])))
+                .filter(item => Object.values(item).some(Boolean));
+        } else if (type === 'check') {
+            out[name] = input(form, name).checked ? '1' : '';
+        } else if (type === 'image') {
+            const file = input(form, name).files[0];
+            out[name] = input(form, 'remove_' + name)?.checked ? '' : data[current][name] || '';
+            if (file) out[name] = await uploadImage(file);
+        } else {
+            out[name] = input(form, name).value.trim();
+        }
+    }
+    return out;
+}
+function message(text, error) {
+    const box = $('message');
+    box.textContent = text;
+    box.className = 'flash' + (error ? ' error' : '');
+    box.hidden = false;
+    box.scrollIntoView({ block: 'center' });
+}
+
+$('edit').addEventListener('submit', async event => {
+    event.preventDefault();
+    if (busy) return;
+    busy = true;
+    const button = $('edit').querySelector('.savebar button'), key = current;
+    button.disabled = true;
+    button.textContent = 'Saving…';
+    try {
+        const latest = await readContent();
+        if (JSON.stringify(latest.json[key]) !== JSON.stringify(data[key])) {
+            throw new Error('This section was changed somewhere else. Copy your edits, reload the page and try again.');
+        }
+        latest.json[key] = await collect();
+        await writeFile('content.json', new TextEncoder().encode(JSON.stringify(latest.json, null, 2) + '\n'), `Update ${key}`, latest.sha);
+        data = latest.json;
+        showSection(key);
+        message('Saved. The website updates in a few minutes.');
+    } catch (error) {
+        message(error.message, true);
+        button.disabled = false;
+        button.textContent = 'Save changes';
+    }
+    busy = false;
+});
+$('edit').addEventListener('input', () => { dirty = true; });
+$('edit').addEventListener('click', event => {
+    const move = event.target.dataset.move, item = event.target.closest('.item');
+    if (!move || !item) return;
     if (move === 'up' && item.previousElementSibling) item.previousElementSibling.before(item);
     else if (move === 'down' && item.nextElementSibling) item.nextElementSibling.after(item);
     else if (move === 'remove' && confirm('Delete this item? It is removed when you press Save.')) item.remove();
     else return;
     dirty = true;
 });
+window.addEventListener('beforeunload', event => { if (dirty) event.preventDefault(); });
 
-// PHP reads rows in the order they are sent, so moved rows keep their new order.
-document.addEventListener('input', event => {
-    if (event.target.closest('#edit')) dirty = true;
+// ---------- Login ----------
+async function start(login, remember) {
+    session = login;
+    const [user, repo, content] = await Promise.all([api('/user'), api(repoPath()), readContent()]);
+    if (!repo.permissions?.push) throw new Error('This account cannot edit that repository.');
+    data = content.json;
+    if (remember !== undefined) (remember ? localStorage : sessionStorage).setItem(STORE, JSON.stringify(session));
+    $('who').replaceChildren(el('img', { src: user.avatar_url, alt: '' }), 'Admin · ' + (user.name || user.login));
+    $('tabs').replaceChildren(...Object.entries(SCHEMA).map(([key, [title]]) => {
+        const tab = el('a', { href: '#' + key, textContent: title });
+        tab.dataset.key = key;
+        tab.onclick = event => {
+            event.preventDefault();
+            if (!busy && (!dirty || confirm('Leave without saving your changes?'))) showSection(key);
+        };
+        return tab;
+    }));
+    $('login').hidden = true;
+    $('panel').hidden = false;
+    showSection('general');
+}
+function failed(error) {
+    localStorage.removeItem(STORE);
+    sessionStorage.removeItem(STORE);
+    $('loginError').textContent = error.message;
+    $('loginError').hidden = false;
+}
+$('loginForm').addEventListener('submit', event => {
+    event.preventDefault();
+    const f = event.target.elements;
+    $('loginError').hidden = true;
+    start({ owner: f.owner.value.trim(), repo: f.repo.value.trim(), branch: f.branch.value.trim(), token: f.token.value.trim() }, f.remember.checked).catch(failed);
 });
-document.addEventListener('submit', event => {
-    const message = event.target.dataset.confirm;
-    if (message && !confirm(message)) return event.preventDefault();
-    dirty = false;
-});
-window.addEventListener('beforeunload', event => {
-    if (dirty) event.preventDefault();
-});
+$('logout').onclick = () => {
+    localStorage.removeItem(STORE);
+    sessionStorage.removeItem(STORE);
+    location.reload();
+};
+
+// Fill in the repository from an address like username.github.io/repository/admin/
+if (location.hostname.endsWith('.github.io')) {
+    const f = $('loginForm').elements;
+    const first = location.pathname.split('/')[1];
+    f.owner.value = location.hostname.split('.')[0];
+    f.repo.value = first && first !== 'admin' ? first : location.hostname;
+}
+const saved = sessionStorage.getItem(STORE) || localStorage.getItem(STORE);
+if (saved) start(JSON.parse(saved)).catch(failed);

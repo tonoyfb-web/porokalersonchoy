@@ -34,3 +34,4 @@ nav a { white-space:nowrap; background:#fff; }
 .who { display:flex; align-items:center; gap:10px; }
 .who img { width:34px; height:34px; border-radius:50%; object-fit:cover; }
 h2 { font-size:18px; color:#075aa5; }
+[hidden] { display:none !important; }

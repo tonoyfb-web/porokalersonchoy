@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src https://api.github.com; img-src 'self' https://avatars.githubusercontent.com; object-src 'none'; base-uri 'none'; form-action 'self'">
+<title>Admin Panel</title>
+<link rel="stylesheet" href="admin.css">
+</head>
+<body>
+<main class="auth" id="login">
+<h1>Admin Login</h1>
+<p class="flash error" id="loginError" hidden></p>
+<form class="box" id="loginForm">
+<label>GitHub username<input type="text" name="owner" required autocapitalize="off"></label>
+<label>Repository name<input type="text" name="repo" required autocapitalize="off"></label>
+<label>Branch<input type="text" name="branch" value="main" required></label>
+<label>Access token<input type="password" name="token" required autocomplete="off"></label>
+<label class="check"><input type="checkbox" name="remember"> Remember on this device (only on your own phone or computer)</label>
+<button class="primary">Log in</button>
+<p class="help">Create a fine-grained token for this repository only, with the permission "Contents: Read and write".</p>
+</form>
+</main>
+<div id="panel" hidden>
+<header><b class="who" id="who"></b><span><a href="../" target="_blank" rel="noopener">View website ↗</a><button id="logout" type="button">Log out</button></span></header>
+<div class="layout"><nav id="tabs"></nav><main><p class="flash" id="message" hidden></p><h1 id="title"></h1><form id="edit"></form></main></div>
+</div>
+<script src="schema.js"></script>
+<script src="admin.js"></script>
+</body>
+</html>
