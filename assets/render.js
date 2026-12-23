@@ -7,65 +7,103 @@ const tel = phone => {
 };
 const rich = v => esc(v).replace(/\*\*(.+?)\*\*/g, '<b>$1</b>');
 
+// Applies the size / bold / underline chosen in the admin panel. Only these fixed values are accepted.
+function styled(style, html) {
+    if (!style || !html) return html;
+    const css = [];
+    const size = Number(style.size);
+    if (size >= 60 && size <= 200 && size !== 100) css.push(`font-size:${size / 100}em`);
+    if (style.bold === 'bold') css.push('font-weight:900');
+    if (style.bold === 'normal') css.push('font-weight:400');
+    if (style.underline) css.push('text-decoration:underline');
+    return css.length ? `<x-t style="${css.join(';')}">${html}</x-t>` : html;
+}
+
+// Used when content.json was saved before the gallery existed.
+const withGallery = c => {
+    c.gallery = { show: '1', eyebrow: 'ফটো গ্যালারি', heading: 'গ্যালারি', intro: 'আমাদের সংগঠনের কিছু মুহূর্ত।', photos: [], ...c.gallery };
+    c.menu.nav_gallery ??= 'গ্যালারি';
+    return c;
+};
+// Saved menu order; a gallery button that was never placed goes just before Donation.
+const fullOrder = (saved, all) => {
+    const order = saved.filter(id => all.includes(id));
+    if (order.length && !order.includes('nav_gallery')) {
+        const at = order.indexOf('nav_donate');
+        order.splice(at < 0 ? order.length : at, 0, 'nav_gallery');
+    }
+    return [...new Set([...order, ...all])];
+};
+
 function page(c) {
+    // t: one field of a section. li: one field of a list item, styled the same for every item.
+    const t = (s, f, html) => styled((c[s]._style || {})[f], html ?? esc(c[s][f]));
+    const li = (s, list, f, value) => styled((c[s]._style || {})[`${list}.${f}`], esc(value));
     const g = c.general, n = c.menu;
     const on = k => !!c[k].show;
     const logo = imagePath(g.logo, 'assets/logo.png');
     const banner = imagePath(c.donate.banner, 'assets/donation-banner.webp');
     const map = (list, fn) => (list || []).map(fn).join('');
-    const heading = s => `<div class="heading">${s.eyebrow ? `<span class="eyebrow">${esc(s.eyebrow)}</span>` : ''}
-        <h2>${esc(s.heading)}</h2>${s.intro ? `<p class="pre">${esc(s.intro)}</p>` : ''}</div>`;
-    const section = (key, cls, body, id = key) => on(key) ? `<section class="${cls}" id="${id}"><div class="wrap">${heading(c[key])}${body(c[key])}</div></section>` : '';
-    const cards = s => `<div class="cards">${map(s.items, i => `<article class="card">${i.icon ? `<div class="ico">${esc(i.icon)}</div>` : ''}<h3>${esc(i.title)}</h3><p class="pre">${esc(i.text)}</p></article>`)}</div>
-        ${s.notice ? `<div class="notice pre">${esc(s.notice)}</div>` : ''}`;
-    const link = (key, href, label, cls = '') => on(key) ? `<a class="${cls}" href="#${href}">${esc(label)}</a>` : '';
+    const heading = k => `<div class="heading">${c[k].eyebrow ? `<span class="eyebrow">${t(k, 'eyebrow')}</span>` : ''}
+        <h2>${t(k, 'heading')}</h2>${c[k].intro ? `<p class="pre">${t(k, 'intro')}</p>` : ''}</div>`;
+    const section = (key, cls, body, id = key) => on(key) ? `<section class="${cls}" id="${id}"><div class="wrap">${heading(key)}${body(c[key], key)}</div></section>` : '';
+    const cards = (s, k) => `<div class="cards">${map(s.items, i => `<article class="card">${i.icon ? `<div class="ico">${li(k, 'items', 'icon', i.icon)}</div>` : ''}<h3>${li(k, 'items', 'title', i.title)}</h3><p class="pre">${li(k, 'items', 'text', i.text)}</p></article>`)}</div>
+        ${s.notice ? `<div class="notice pre">${t(k, 'notice')}</div>` : ''}`;
+    const link = (key, href, label, cls = '') => on(key) ? `<a class="${cls}" href="#${href}">${label}</a>` : '';
     const h = c.hero;
     // Menu buttons: [link target, section that must be visible, extra class]
     const buttons = {
         nav_home: ['home'], nav_about: ['about', 'about'], nav_mission: ['mission', 'mission'],
-        nav_activities: ['activities', 'activities'], nav_journey: ['journey', 'journey'], nav_donate: ['donate', 'donate'],
+        nav_activities: ['activities', 'activities'], nav_journey: ['journey', 'journey'],
+        nav_gallery: ['gallery', 'gallery'], nav_donate: ['donate', 'donate'],
         nav_contact: ['contact', 'address'], nav_contact_persons: ['contact-persons', 'contacts', 'donate-link'],
     };
-    const saved = Array.isArray(n.order) ? n.order.filter(id => Object.hasOwn(buttons, id)) : [];
-    const order = [...new Set([...saved, ...Object.keys(buttons)])];
+    const saved = Array.isArray(n.order) ? n.order : [];
+    const order = fullOrder(saved, Object.keys(buttons));
     const menu = map(order, id => {
         const [href, key, cls = ''] = buttons[id];
-        return !key || on(key) ? `<a class="${cls}" href="#${href}">${esc(n[id])}</a>` : '';
+        return !key || on(key) ? `<a class="${cls}" href="#${href}">${t('menu', id)}</a>` : '';
     });
     // Sections follow the menu order. Values stays after Services, the call-out box after History, FAQ stays last.
     const blocks = {
-        nav_about: `${section('about', '', s => `<div class="about"><div class="logo-panel"><img src="${esc(logo)}" alt="${esc(g.site_name)} লোগো"></div><div class="copy"><h3>${esc(s.title)}</h3>
-${map(String(s.body).split(/\n\s*\n/), p => `<p class="pre">${rich(p)}</p>`)}${s.motto ? `<div class="motto pre">${esc(s.motto)}</div>` : ''}</div></div>`)}`,
+        nav_about: `${section('about', '', s => `<div class="about"><div class="logo-panel"><img src="${esc(logo)}" alt="${esc(g.site_name)} লোগো"></div><div class="copy"><h3>${t('about', 'title')}</h3>
+${map(String(s.body).split(/\n\s*\n/), p => `<p class="pre">${t('about', 'body', rich(p))}</p>`)}${s.motto ? `<div class="motto pre">${t('about', 'motto')}</div>` : ''}</div></div>`)}`,
         nav_mission: `${section('mission', 'soft', cards)}`,
-        nav_activities: `${section('activities', '', cards)}${section('values', 'soft', s => `<div class="values">${map(s.items, i => `<div class="value"><b>${esc(i.title)}</b><span>${esc(i.text)}</span></div>`)}</div>`)}`,
-        nav_journey: `${section('journey', '', s => `<div class="timeline">${map(s.items, i => `<div class="timeitem"><div class="timeyear">${esc(i.year)}</div><div><h3>${esc(i.title)}</h3><p class="pre">${esc(i.text)}</p></div></div>`)}</div>`)}${on('callout') ? `<section class="soft"><div class="wrap"><div class="callout"><div><h2>${esc(c.callout.heading)}</h2><p class="pre">${esc(c.callout.text)}</p></div>${link('contacts', 'contact-persons', c.callout.button, 'btn white')}</div></div></section>` : ''}`,
+        nav_activities: `${section('activities', '', cards)}${section('values', 'soft', s => `<div class="values">${map(s.items, i => `<div class="value"><b>${li('values', 'items', 'title', i.title)}</b><span>${li('values', 'items', 'text', i.text)}</span></div>`)}</div>`)}`,
+        nav_journey: `${section('journey', '', s => `<div class="timeline">${map(s.items, i => `<div class="timeitem"><div class="timeyear">${li('journey', 'items', 'year', i.year)}</div><div><h3>${li('journey', 'items', 'title', i.title)}</h3><p class="pre">${li('journey', 'items', 'text', i.text)}</p></div></div>`)}</div>`)}${on('callout') ? `<section class="soft"><div class="wrap"><div class="callout"><div><h2>${t('callout', 'heading')}</h2><p class="pre">${t('callout', 'text')}</p></div>${link('contacts', 'contact-persons', t('callout', 'button'), 'btn white')}</div></div></section>` : ''}`,
+        nav_gallery: section('gallery', '', s => {
+            const photos = (s.photos || []).filter(p => imagePath(p.photo, ''));
+            return photos.length ? `<div class="gallery">${map(photos, p => `<figure><a href="${esc(p.photo)}" target="_blank" rel="noopener"><img src="${esc(p.photo)}" alt="${esc(p.caption)}" loading="lazy"></a>${p.caption ? `<figcaption>${li('gallery', 'photos', 'caption', p.caption)}</figcaption>` : ''}</figure>`)}</div>`
+                : '<p class="empty-banner">শীঘ্রই ছবি যুক্ত করা হবে।</p>';
+        }),
         nav_donate: `${section('donate', 'donation-banner-section', s => `<div class="donation-banner-card"><img src="${esc(banner)}" alt="${esc(g.site_name)} — অনুদানের তথ্য" loading="lazy"></div>
-<div class="cards accounts">${map(s.accounts, i => `<article class="card"><h3>${esc(i.method)}</h3><p><b>${esc(i.number)}</b></p><p class="pre">${esc(i.details)}</p></article>`)}</div>`)}`,
-        nav_contact: `${section('address', 'soft', s => `<div class="contact-grid"><div class="contactbox"><h3>${esc(s.box_title)}</h3>${map(s.rows, i => `<div class="contactrow"><b>${esc(i.label)}:</b> ${esc(i.value)}</div>`)}</div></div>`, 'contact')}`,
-        nav_contact_persons: `${section('contacts', '', s => `<div class="cards">${map(s.items, i => `<article class="card"><div class="ico">☎</div><h3>${esc(i.name)}</h3>${i.role ? `<p>${esc(i.role)}</p>` : ''}${i.phone ? `<p>ফোন: <a href="tel:${esc(tel(i.phone))}"><b>${esc(i.phone)}</b></a></p>` : ''}</article>`)}</div>`, 'contact-persons')}`,
+<div class="cards accounts">${map(s.accounts, i => `<article class="card"><h3>${li('donate', 'accounts', 'method', i.method)}</h3><p><b>${li('donate', 'accounts', 'number', i.number)}</b></p><p class="pre">${li('donate', 'accounts', 'details', i.details)}</p></article>`)}</div>`)}`,
+        nav_contact: `${section('address', 'soft', s => `<div class="contact-grid"><div class="contactbox"><h3>${t('address', 'box_title')}</h3>${map(s.rows, i => `<div class="contactrow"><b>${li('address', 'rows', 'label', i.label)}:</b> ${li('address', 'rows', 'value', i.value)}</div>`)}</div></div>`, 'contact')}`,
+        nav_contact_persons: `${section('contacts', '', s => `<div class="cards">${map(s.items, i => `<article class="card"><div class="ico">☎</div><h3>${li('contacts', 'items', 'name', i.name)}</h3>${i.role ? `<p>${li('contacts', 'items', 'role', i.role)}</p>` : ''}${i.phone ? `<p>ফোন: <a href="tel:${esc(tel(i.phone))}"><b>${li('contacts', 'items', 'phone', i.phone)}</b></a></p>` : ''}</article>`)}</div>`, 'contact-persons')}`,
     };
-    const faq = `${section('faq', '', s => `<div class="faq">${map(s.items, i => `<details><summary>${esc(i.question)}</summary><p class="pre">${esc(i.answer)}</p></details>`)}</div>`)}`;
+    const faq = `${section('faq', '', s => `<div class="faq">${map(s.items, i => `<details><summary>${li('faq', 'items', 'question', i.question)}</summary><p class="pre">${li('faq', 'items', 'answer', i.answer)}</p></details>`)}</div>`)}`;
 
     return `<header><div class="wrap nav">
-<a class="brand" href="#home"><img src="${esc(logo)}" alt="${esc(g.site_name)} লোগো"><span><strong>${esc(g.site_name)}</strong><small>${esc(g.tagline)}</small></span></a>
+<a class="brand" href="#home"><img src="${esc(logo)}" alt="${esc(g.site_name)} লোগো"><span><strong>${t('general', 'site_name')}</strong><small>${t('general', 'tagline')}</small></span></a>
 <button class="menu" id="menu" aria-label="মেনু খুলুন" aria-expanded="false">☰</button>
 <nav class="links" id="links">${menu}</nav></div></header>
 <main>
 <section class="hero" id="home"><div class="wrap hero-grid"><div>
-${h.badge ? `<span class="pill">${esc(h.badge)}</span>` : ''}<h1>${esc(h.title)}</h1><p class="subtitle">${esc(h.subtitle)}</p><p class="place">${esc(h.place)}</p>
-<div class="actions">${link('about', 'about', h.button1, 'btn')}${link('donate', 'donate', h.button2, 'btn white')}</div>
+${h.badge ? `<span class="pill">${t('hero', 'badge')}</span>` : ''}<h1>${t('hero', 'title')}</h1><p class="subtitle">${t('hero', 'subtitle')}</p><p class="place">${t('hero', 'place')}</p>
+<div class="actions">${link('about', 'about', t('hero', 'button1'), 'btn')}${link('donate', 'donate', t('hero', 'button2'), 'btn white')}</div>
 </div><div class="hero-mark"><img src="${esc(logo)}" alt="${esc(g.site_name)}"></div></div></section>
-${(h.facts || []).length ? `<div class="wrap trust-strip"><div class="quickfacts">${map(h.facts, i => `<div class="quickfact"><b>${esc(i.value)}</b><span>${esc(i.label)}</span></div>`)}</div></div>` : ''}
+${(h.facts || []).length ? `<div class="wrap trust-strip"><div class="quickfacts">${map(h.facts, i => `<div class="quickfact"><b>${li('hero', 'facts', 'value', i.value)}</b><span>${li('hero', 'facts', 'label', i.label)}</span></div>`)}</div></div>` : ''}
 ${order.map(id => blocks[id] || '').join('')}
 ${faq}
 </main>
-<footer><div class="wrap foot"><div class="footbrand"><img src="${esc(logo)}" alt=""><span><b>${esc(g.site_name)}</b><br><small>${esc(g.tagline)} · ${esc(g.motto_en)}</small></span></div>
-<div class="copyright">© ${new Date().getFullYear()} ${esc(g.site_name)}। ${esc(g.copyright)}</div></div></footer>`;
+<footer><div class="wrap foot"><div class="footbrand"><img src="${esc(logo)}" alt=""><span><b>${t('general', 'site_name')}</b><br><small>${t('general', 'tagline')} · ${t('general', 'motto_en')}</small></span></div>
+<div class="copyright">© ${new Date().getFullYear()} ${t('general', 'site_name')}। ${t('general', 'copyright')}</div></div></footer>`;
 }
 
 fetch('content.json', { cache: 'no-cache' })
     .then(r => { if (!r.ok) throw new Error(r.status); return r.json(); })
-    .then(c => {
+    .then(json => {
+        const c = withGallery(json);
         document.getElementById('app').innerHTML = page(c);
         document.title = c.general.page_title;
         const icon = imagePath(c.general.favicon, '');

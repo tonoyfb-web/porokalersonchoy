@@ -864,3 +864,12 @@ transition:none!important;
 /* keep background colours alternating whatever the section order */
 main > section:nth-of-type(even) { background:#fff; }
 main > section:nth-of-type(odd):not(.hero) { background:var(--paper); }
+
+/* resized text must still fit on small screens */
+x-t { overflow-wrap:anywhere; }
+
+.gallery { display:grid; grid-template-columns:repeat(auto-fill,minmax(240px,1fr)); gap:18px; }
+.gallery figure { margin:0; background:#fff; border:1px solid var(--line); border-radius:17px; overflow:hidden; }
+.gallery img { display:block; width:100%; aspect-ratio:4/3; object-fit:cover; }
+.gallery figcaption { padding:10px 14px; font-size:14px; color:var(--muted); text-align:center; }
+@media(max-width:700px) { .gallery { grid-template-columns:1fr 1fr; gap:10px; } }
