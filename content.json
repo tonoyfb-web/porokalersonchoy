@@ -9,6 +9,16 @@
     "favicon": ""
   },
   "menu": {
+    "order": [
+      "nav_home",
+      "nav_about",
+      "nav_mission",
+      "nav_activities",
+      "nav_journey",
+      "nav_contact",
+      "nav_donate",
+      "nav_contact_persons"
+    ],
     "nav_home": "হোম",
     "nav_about": "আমাদের সম্পর্কে",
     "nav_mission": "লক্ষ্য ও মূল্যবোধ",
