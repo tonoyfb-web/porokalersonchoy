@@ -279,7 +279,14 @@
         "role": "",
         "phone": "০১৭২৮ ১৬৫৩৩৪"
       }
-    ]
+    ],
+    "_style": {
+      "eyebrow": {
+        "size": 150,
+        "bold": "",
+        "underline": false
+      }
+    }
   },
   "address": {
     "show": "1",
