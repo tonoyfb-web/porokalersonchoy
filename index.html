@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#075aa5">
+  <meta name="description" content="পরকালের সংঘ — একটি সেবামূলক সংগঠন। ভাদুড়া, মিজাপুর, শেরপুর, বগুড়া।">
+  <title>পরকালের সংঘ | একটি সেবামূলক সংগঠন</title>
+  <link rel="icon" type="image/png" sizes="192x192" href="assets/favicon.png">
+  <link rel="apple-touch-icon" href="assets/favicon.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Bengali:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --blue: #075aa5;
+      --blue-deep: #034b91;
+      --yellow: #fff000;
+      --white: #fff;
+      --orange: #f28b19;
+    }
+    * { box-sizing: border-box; }
+    html { min-height: 100%; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      color: var(--white);
+      font-family: "Noto Sans Bengali", "SolaimanLipi", sans-serif;
+      background:
+        radial-gradient(ellipse at 50% 42%, rgba(15, 133, 207, .72) 0%, rgba(7, 90, 165, .2) 48%, transparent 72%),
+        linear-gradient(145deg, #075da9 0%, #07569d 52%, #034b91 100%);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 34px 20px;
+      overflow-x: hidden;
+    }
+    .page {
+      width: min(100%, 1120px);
+      text-align: center;
+      position: relative;
+      isolation: isolate;
+    }
+    .logo-wrap {
+      width: clamp(170px, 25vw, 290px);
+      aspect-ratio: 1;
+      margin: 0 auto 22px;
+      filter: drop-shadow(0 12px 20px rgba(0, 28, 62, .16));
+      animation: appear .8s ease both;
+    }
+    .logo-wrap img { display: block; width: 100%; height: 100%; object-fit: contain; }
+    .tagline {
+      margin: 0 0 8px;
+      font-size: clamp(20px, 3vw, 34px);
+      line-height: 1.55;
+      font-weight: 600;
+      color: rgba(255,255,255,.96);
+      animation: rise .8s .1s ease both;
+    }
+    h1 {
+      margin: 0;
+      color: var(--yellow);
+      font-size: clamp(48px, 9.4vw, 112px);
+      line-height: 1.3;
+      letter-spacing: -2px;
+      font-weight: 900;
+      text-shadow: 0 3px 0 rgba(0,0,0,.04);
+      animation: rise .8s .18s ease both;
+    }
+    .address {
+      margin: 8px 0 22px;
+      font-size: clamp(21px, 3.3vw, 40px);
+      line-height: 1.55;
+      font-weight: 600;
+      animation: rise .8s .25s ease both;
+    }
+    .details {
+      display: grid;
+      gap: 10px;
+      justify-items: center;
+      animation: rise .8s .32s ease both;
+    }
+    .detail {
+      max-width: 100%;
+      font-size: clamp(17px, 2.75vw, 34px);
+      line-height: 1.65;
+      font-weight: 700;
+      overflow-wrap: anywhere;
+    }
+    .detail strong {
+      font-family: Arial, sans-serif;
+      font-size: 1.02em;
+      letter-spacing: .2px;
+      white-space: nowrap;
+    }
+    .detail a {
+      color: inherit;
+      text-decoration: none;
+      text-underline-offset: 5px;
+    }
+    .detail a:hover { text-decoration: underline; }
+    .footer-note {
+      margin-top: 28px;
+      font-size: 13px;
+      color: rgba(255,255,255,.72);
+      letter-spacing: .2px;
+    }
+    @keyframes rise {
+      from { opacity: 0; transform: translateY(18px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    @keyframes appear {
+      from { opacity: 0; transform: scale(.92); }
+      to { opacity: 1; transform: scale(1); }
+    }
+    @media (max-width: 600px) {
+      body { padding: 25px 15px 30px; }
+      .logo-wrap { margin-bottom: 18px; }
+      h1 { letter-spacing: -1px; line-height: 1.25; }
+      .address { margin-top: 10px; margin-bottom: 17px; }
+      .details { gap: 8px; }
+      .detail { line-height: 1.75; }
+      .footer-note { margin-top: 22px; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; scroll-behavior: auto !important; }
+    }
+  </style>
+</head>
+<body>
+  <main class="page">
+    <div class="logo-wrap">
+      <img src="assets/logo.png" alt="পরকালের সংঘের লোগো">
+    </div>
+
+    <p class="tagline">(একটি সেবামূলক সংগঠন)</p>
+    <h1>পরকালের সংঘ</h1>
+    <p class="address">ভাদুড়া, মিজাপুর, শেরপুর, বগুড়া।</p>
+
+    <section class="details" aria-label="ব্যাংক ও মোবাইল ব্যাংকিং তথ্য">
+      <div class="detail">
+        A/C: <strong>7017345037947</strong>
+        (ডাচ্ বাংলা ব্যাংক/এজেন্ট)
+      </div>
+      <div class="detail">
+        বিকাশ : <strong>০১৮১৩-৭৪২৫৭৮</strong>
+        &nbsp; নগদ : <strong>০১৯১৩-২২২৫২১</strong>
+      </div>
+    </section>
+    <p class="footer-note">একটি সেবামূলক সংগঠন</p>
+  </main>
+</body>
+</html>
