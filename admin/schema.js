@@ -70,6 +70,10 @@ const SCHEMA = {
             "nav_contact_persons": [
                 "Contact button",
                 "text"
+            ],
+            "nav_gallery": [
+                "Gallery",
+                "text"
             ]
         }
     ],
@@ -323,6 +327,37 @@ const SCHEMA = {
             "button": [
                 "Button",
                 "text"
+            ]
+        }
+    ],
+    "gallery": [
+        "গ্যালারি / Gallery",
+        {
+            "show": [
+                "Show this section on the website",
+                "check"
+            ],
+            "eyebrow": [
+                "Small label above heading",
+                "text"
+            ],
+            "heading": [
+                "Heading",
+                "text"
+            ],
+            "intro": [
+                "Intro text",
+                "area"
+            ],
+            "photos": [
+                "Photos",
+                "photos",
+                {
+                    "caption": [
+                        "Caption",
+                        "text"
+                    ]
+                }
             ]
         }
     ],

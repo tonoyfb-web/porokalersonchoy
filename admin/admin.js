@@ -25,10 +25,44 @@ const toBase64 = bytes => {
     for (let i = 0; i < bytes.length; i += 32768) text += String.fromCharCode(...bytes.subarray(i, i + 32768));
     return btoa(text);
 };
+// Used when content.json was saved before the gallery existed.
+const withGallery = c => {
+    c.gallery = { show: '1', eyebrow: 'ফটো গ্যালারি', heading: 'গ্যালারি', intro: 'আমাদের সংগঠনের কিছু মুহূর্ত।', photos: [], ...c.gallery };
+    c.menu.nav_gallery ??= 'গ্যালারি';
+    return c;
+};
+// Read straight from the repository, so new uploads show before GitHub Pages has updated.
+const preview = path => `https://raw.githubusercontent.com/${encodeURIComponent(session.owner)}/${encodeURIComponent(session.repo)}/${encodeURIComponent(session.branch)}/${path}`;
+// Shrinks large camera photos in the browser before uploading.
+async function shrink(file) {
+    let image;
+    try { image = await createImageBitmap(file, { imageOrientation: 'from-image' }); }
+    catch { throw new Error(`"${file.name}" could not be opened. Use a JPG, PNG or WEBP photo.`); }
+    const scale = Math.min(1, 1600 / Math.max(image.width, image.height));
+    const canvas = Object.assign(document.createElement('canvas'), { width: Math.round(image.width * scale), height: Math.round(image.height * scale) });
+    const context = canvas.getContext('2d');
+    context.fillStyle = '#fff';
+    context.fillRect(0, 0, canvas.width, canvas.height);
+    context.drawImage(image, 0, 0, canvas.width, canvas.height);
+    return new Promise(done => canvas.toBlob(blob => done(new File([blob], 'photo.jpg', { type: 'image/jpeg' })), 'image/jpeg', 0.85));
+}
+// Removes the file of a deleted photo, unless something else still uses it.
+async function deleteUnused(paths) {
+    const used = JSON.stringify(data);
+    let failed = 0;
+    for (const path of paths) {
+        if (!/^uploads\/[a-f0-9]{24}\.(jpg|png|webp|gif)$/.test(path) || used.includes(path)) continue;
+        try {
+            const file = await api(`${repoPath()}/contents/${path}?ref=${encodeURIComponent(session.branch)}`);
+            await api(`${repoPath()}/contents/${path}`, { method: 'DELETE', body: JSON.stringify({ message: 'Delete photo', sha: file.sha, branch: session.branch }) });
+        } catch { failed++; }
+    }
+    return failed;
+}
 async function readContent() {
     const file = await api(`${repoPath()}/contents/content.json?ref=${encodeURIComponent(session.branch)}`);
     const bytes = Uint8Array.from(atob(file.content.replace(/\n/g, '')), c => c.charCodeAt(0));
-    return { json: JSON.parse(new TextDecoder().decode(bytes)), sha: file.sha };
+    return { json: withGallery(JSON.parse(new TextDecoder().decode(bytes))), sha: file.sha };
 }
 function writeFile(path, bytes, message, sha) {
     return api(`${repoPath()}/contents/${path}`, {
@@ -46,9 +80,22 @@ async function uploadImage(file) {
 }
 
 // ---------- Form ----------
-const MENU = ['nav_home', 'nav_about', 'nav_mission', 'nav_activities', 'nav_journey', 'nav_donate', 'nav_contact', 'nav_contact_persons'];
+const MENU = ['nav_home', 'nav_about', 'nav_mission', 'nav_activities', 'nav_journey', 'nav_gallery', 'nav_donate', 'nav_contact', 'nav_contact_persons'];
 // Saved order first; any button missing from it goes at the end.
-const menuOrder = saved => [...new Set([...(Array.isArray(saved) ? saved : []).filter(id => MENU.includes(id)), ...MENU])];
+const menuOrder = saved => {
+    const order = (Array.isArray(saved) ? saved : []).filter(id => MENU.includes(id));
+    if (order.length && !order.includes('nav_gallery')) {
+        const at = order.indexOf('nav_donate');
+        order.splice(at < 0 ? order.length : at, 0, 'nav_gallery');
+    }
+    return [...new Set([...order, ...MENU])];
+};
+function photoItem(item) {
+    const row = listItem({ caption: ['Caption (optional)', 'text'] }, item);
+    row.dataset.photo = item.photo;
+    row.querySelector('.tools').after(el('img', { className: 'thumb', src: preview(item.photo), alt: '' }));
+    return row;
+}
 function el(tag, props = {}, ...children) {
     const node = Object.assign(document.createElement(tag), props);
     node.append(...children);
@@ -61,6 +108,37 @@ function field(label, type, value, name) {
     input.value = value || '';
     return el('label', {}, label, input);
 }
+// Size, bold and underline controls for one field.
+function styleBar(key, style = {}, label = 'Text style') {
+    let size = Number(style.size) || 100;
+    const percent = el('output', { textContent: size + '%' });
+    const bar = el('div', { className: 'fmt' }, el('span', { textContent: label }));
+    bar.dataset.key = key;
+    const resize = step => () => {
+        size = Math.min(200, Math.max(60, size + step));
+        percent.textContent = size + '%';
+        bar.dataset.size = size;
+        dirty = true;
+    };
+    bar.dataset.size = size;
+    const smaller = el('button', { type: 'button', textContent: 'A−', title: 'Smaller', onclick: resize(-10) });
+    const bigger = el('button', { type: 'button', textContent: 'A+', title: 'Bigger', onclick: resize(10) });
+    const bold = el('select', { ariaLabel: 'Bold' },
+        el('option', { value: '', textContent: 'Original weight' }),
+        el('option', { value: 'bold', textContent: 'Bold' }),
+        el('option', { value: 'normal', textContent: 'Not bold' }));
+    bold.value = style.bold || '';
+    const underline = el('input', { type: 'checkbox', checked: !!style.underline });
+    bar.append(smaller, percent, bigger, bold, el('label', {}, underline, el('u', { textContent: 'Underline' })));
+    return bar;
+}
+const collectStyles = form => Object.fromEntries([...form.querySelectorAll('.fmt')]
+    .map(bar => [bar.dataset.key, {
+        size: Number(bar.dataset.size),
+        bold: bar.querySelector('select').value,
+        underline: bar.querySelector('input').checked,
+    }])
+    .filter(([, s]) => s.size !== 100 || s.bold || s.underline));
 function listItem(fields, item) {
     const button = (text, move, className = '') => {
         const b = el('button', { type: 'button', textContent: text, className });
@@ -79,6 +157,7 @@ function showSection(key) {
     $('message').hidden = true;
     const form = $('edit');
     form.replaceChildren();
+    const styles = data[key]._style || {};
     for (const [name, [label, type, sub]] of Object.entries(fields)) {
         const value = data[key][name];
         if (type === 'order') {
@@ -95,21 +174,33 @@ function showSection(key) {
             const set = el('fieldset', {}, el('legend', { textContent: label }), items);
             set.dataset.order = name;
             form.append(set);
+        } else if (type === 'photos') {
+            const items = el('div', { className: 'items photos' }, ...(value || []).map(photoItem));
+            const picker = el('input', { type: 'file', name, multiple: true, accept: 'image/jpeg,image/png,image/webp' });
+            const set = el('fieldset', {}, el('legend', { textContent: label }),
+                el('label', {}, 'Add photos (you can select many), then press Save', picker),
+                styleBar('photos.caption', styles['photos.caption'], 'Caption style'), items);
+            set.dataset.photos = name;
+            form.append(set);
         } else if (type === 'list') {
             const items = el('div', { className: 'items' }, ...(value || []).map(item => listItem(sub, item)));
             const add = el('button', { type: 'button', textContent: '+ Add new' });
             add.onclick = () => { items.append(listItem(sub, {})); dirty = true; };
-            const set = el('fieldset', {}, el('legend', { textContent: label }), items, add);
+            const look = el('details', { className: 'looks' }, el('summary', { textContent: 'Text style (applies to all items)' }),
+                ...Object.entries(sub).map(([k, f]) => styleBar(`${name}.${k}`, styles[`${name}.${k}`], f[0])));
+            const set = el('fieldset', {}, el('legend', { textContent: label }), look, items, add);
             set.dataset.list = name;
             form.append(set);
         } else if (type === 'image') {
             const box = el('div', { className: 'box' }, el('label', {}, label + ' (max 2 MB)',
                 el('input', { type: 'file', name, accept: 'image/jpeg,image/png,image/webp,image/gif' })));
-            if (value) box.append(el('img', { src: '../' + value, alt: '' }),
+            if (value) box.append(el('img', { src: preview(value), alt: '' }),
                 el('label', { className: 'check' }, el('input', { type: 'checkbox', name: 'remove_' + name }), ' Remove and use the original'));
             form.append(box);
         } else {
             form.append(field(label, type, value, name));
+            // The browser tab title is plain text, so it has no style controls.
+            if (type !== 'check' && name !== 'page_title') form.append(styleBar(name, styles[name]));
         }
     }
     form.append(el('div', { className: 'savebar' }, el('button', { className: 'primary', textContent: 'Save changes' })));
@@ -121,6 +212,15 @@ async function collect() {
     for (const [name, [, type, sub]] of Object.entries(SCHEMA[current][1])) {
         if (type === 'order') {
             out[name] = [...form.querySelectorAll(`[data-order="${name}"] .item`)].map(row => row.dataset.id);
+        } else if (type === 'photos') {
+            const set = form.querySelector(`[data-photos="${name}"]`);
+            out[name] = [...set.querySelectorAll('.item')].map(row => ({ photo: row.dataset.photo, caption: input(row, 'caption').value.trim() }));
+            const files = [...input(set, name).files];
+            if (files.length > 30) throw new Error('Add at most 30 photos at a time.');
+            for (const [i, file] of files.entries()) {
+                $('edit').querySelector('.savebar button').textContent = `Uploading ${i + 1} of ${files.length}…`;
+                out[name].push({ photo: await uploadImage(await shrink(file)), caption: '' });
+            }
         } else if (type === 'list') {
             out[name] = [...form.querySelectorAll(`[data-list="${name}"] .item`)]
                 .map(item => Object.fromEntries(Object.keys(sub).map(k => [k, input(item, k).value.trim()])))
@@ -135,6 +235,8 @@ async function collect() {
             out[name] = input(form, name).value.trim();
         }
     }
+    const styles = collectStyles(form);
+    if (Object.keys(styles).length) out._style = styles;
     return out;
 }
 function message(text, error) {
@@ -157,11 +259,13 @@ $('edit').addEventListener('submit', async event => {
         if (JSON.stringify(latest.json[key]) !== JSON.stringify(data[key])) {
             throw new Error('This section was changed somewhere else. Copy your edits, reload the page and try again.');
         }
+        const before = (latest.json[key].photos || []).map(p => p.photo);
         latest.json[key] = await collect();
         await writeFile('content.json', new TextEncoder().encode(JSON.stringify(latest.json, null, 2) + '\n'), `Update ${key}`, latest.sha);
         data = latest.json;
         showSection(key);
-        message('Saved. The website updates in a few minutes.');
+        const failed = await deleteUnused(before);
+        message('Saved. The website updates in a few minutes.' + (failed ? ` ${failed} deleted photo file(s) are still in the uploads folder.` : ''));
     } catch (error) {
         message(error.message, true);
         button.disabled = false;

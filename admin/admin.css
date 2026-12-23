@@ -37,3 +37,13 @@ h2 { font-size:18px; color:#075aa5; }
 [hidden] { display:none !important; }
 .item.order { display:flex; align-items:center; gap:8px; padding:8px 12px; margin-bottom:8px; }
 .item.order b { flex:1; }
+.fmt { display:flex; flex-wrap:wrap; align-items:center; gap:8px; margin:-4px 0 18px; font-size:13px; }
+.fmt span { color:#64798b; min-width:70px; }
+.fmt button { padding:3px 10px; }
+.fmt output { min-width:42px; text-align:center; }
+.fmt select { font:inherit; padding:4px; border-radius:8px; border:1px solid #c9d9e6; }
+.fmt label { display:flex; gap:5px; align-items:center; margin:0; font-weight:400; }
+.looks { margin-bottom:12px; }
+.looks summary { cursor:pointer; font-weight:700; color:#075aa5; }
+.looks .fmt { margin:10px 0 0; }
+.item img.thumb { display:block; width:160px; height:120px; object-fit:cover; border-radius:10px; margin-bottom:10px; }
