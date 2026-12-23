@@ -349,6 +349,13 @@
         "photo": "uploads/de4d237c929e2c1bb770965f.jpg",
         "caption": "ইফতার ২০২৬"
       }
-    ]
+    ],
+    "_style": {
+      "eyebrow": {
+        "size": 150,
+        "bold": "",
+        "underline": false
+      }
+    }
   }
 }
