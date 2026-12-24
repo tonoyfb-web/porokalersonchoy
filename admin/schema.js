@@ -380,10 +380,6 @@ const SCHEMA = {
                 "Intro text",
                 "area"
             ],
-            "banner": [
-                "Donation banner image",
-                "image"
-            ],
             "accounts": [
                 "Accounts as text (bank, bKash, Nagad)",
                 "list",

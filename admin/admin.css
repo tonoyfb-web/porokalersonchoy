@@ -1,5 +1,5 @@
 * { box-sizing:border-box; }
-body { margin:0; font-family:"Noto Sans Bengali",system-ui,sans-serif; background:#f4f8fc; color:#18364f; line-height:1.6; }
+body { margin:0; font-family:"Hind Siliguri",system-ui,sans-serif; background:#f4f8fc; color:#18364f; line-height:1.6; }
 header { display:flex; justify-content:space-between; align-items:center; gap:12px; padding:12px 20px; background:#043f78; color:#fff; }
 header span { display:flex; gap:14px; align-items:center; }
 header a { color:#fff; }
@@ -47,3 +47,4 @@ h2 { font-size:18px; color:#075aa5; }
 .looks summary { cursor:pointer; font-weight:700; color:#075aa5; }
 .looks .fmt { margin:10px 0 0; }
 .item img.thumb { display:block; width:160px; height:120px; object-fit:cover; border-radius:10px; margin-bottom:10px; }
+.english { margin:-4px 0 12px; font-weight:400; color:#64798b; font-size:13px; }

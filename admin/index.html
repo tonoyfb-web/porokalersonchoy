@@ -4,21 +4,29 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex,nofollow">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src https://api.github.com; img-src 'self' https://avatars.githubusercontent.com https://raw.githubusercontent.com; object-src 'none'; base-uri 'none'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; connect-src https://api.github.com; img-src 'self' https://avatars.githubusercontent.com https://raw.githubusercontent.com; object-src 'none'; base-uri 'none'; form-action 'self'">
 <title>Admin Panel</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&display=swap">
 <link rel="stylesheet" href="admin.css">
 </head>
 <body>
 <main class="auth" id="login">
 <h1>Admin Login</h1>
 <p class="flash error" id="loginError" hidden></p>
-<form class="box" id="loginForm">
+<form class="box" id="unlockForm" hidden>
+<label>Admin password<input type="password" name="password" required autocomplete="current-password"></label>
+<button class="primary">Log in</button>
+<p class="help"><button type="button" id="reset">Forgot password, or token expired?</button></p>
+</form>
+<form class="box" id="setupForm" hidden>
+<p class="help">One-time setup on this device. After this, you only need your admin password.</p>
 <label>GitHub username<input type="text" name="owner" required autocapitalize="off"></label>
 <label>Repository name<input type="text" name="repo" required autocapitalize="off"></label>
 <label>Branch<input type="text" name="branch" value="main" required></label>
-<label>Access token<input type="password" name="token" required autocomplete="off"></label>
-<label class="check"><input type="checkbox" name="remember"> Remember on this device (only on your own phone or computer)</label>
-<button class="primary">Log in</button>
+<label>Access token (only this once)<input type="password" name="token" required autocomplete="off"></label>
+<label>New admin password (at least 8 characters)<input type="password" name="password" required minlength="8" autocomplete="new-password"></label>
+<label>Password again<input type="password" name="password2" required minlength="8" autocomplete="new-password"></label>
+<button class="primary">Save and log in</button>
 <p class="help">Create a fine-grained token for this repository only, with the permission "Contents: Read and write".</p>
 </form>
 </main>
@@ -26,6 +34,7 @@
 <header><b class="who" id="who"></b><span><a href="../" target="_blank" rel="noopener">View website ↗</a><button id="logout" type="button">Log out</button></span></header>
 <div class="layout"><nav id="tabs"></nav><main><p class="flash" id="message" hidden></p><h1 id="title"></h1><form id="edit"></form></main></div>
 </div>
+<script src="../assets/en.js"></script>
 <script src="schema.js"></script>
 <script src="admin.js"></script>
 </body>

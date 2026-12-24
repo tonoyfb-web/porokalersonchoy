@@ -29,6 +29,7 @@ const toBase64 = bytes => {
 const withGallery = c => {
     c.gallery = { show: '1', eyebrow: 'ফটো গ্যালারি', heading: 'গ্যালারি', intro: 'আমাদের সংগঠনের কিছু মুহূর্ত।', photos: [], ...c.gallery };
     c.menu.nav_gallery ??= 'গ্যালারি';
+    if (c.donate.intro === 'সংগঠনের জন্য অনুদান পাঠানোর তথ্য নিচের ব্যানারে দেওয়া হয়েছে।') c.donate.intro = 'সংগঠনের জন্য অনুদান পাঠানোর তথ্য নিচে দেওয়া হয়েছে।';
     return c;
 };
 // Read straight from the repository, so new uploads show before GitHub Pages has updated.
@@ -101,6 +102,16 @@ function el(tag, props = {}, ...children) {
     node.append(...children);
     return node;
 }
+// An optional English box under each text. Left empty, the built-in translation (or the Bangla) is shown.
+function englishField(type, bangla, value, name) {
+    const box = field('English', type, value, name + '_en');
+    box.className = 'english';
+    const key = String(bangla || '').replace(/\r/g, '').trim().normalize();
+    const auto = Object.entries(EN).find(([text]) => text.normalize() === key)?.[1];
+    box.querySelector('input,textarea').placeholder = auto ? 'Automatic: ' + auto : 'English text (optional)';
+    return box;
+}
+const NO_ENGLISH = ['icon', 'number', 'phone'];
 function field(label, type, value, name) {
     if (type === 'check') return el('label', { className: 'check' }, el('input', { type: 'checkbox', name, checked: !!value }), ' ' + label);
     const input = type === 'area' ? el('textarea', { rows: 3 }) : el('input', { type: 'text' });
@@ -147,7 +158,8 @@ function listItem(fields, item) {
     };
     return el('div', { className: 'item' },
         el('div', { className: 'tools' }, button('↑', 'up'), button('↓', 'down'), button('Delete', 'remove', 'danger')),
-        ...Object.entries(fields).map(([key, f]) => field(f[0], f[1], item[key], key)));
+        ...Object.entries(fields).flatMap(([key, f]) => [field(f[0], f[1], item[key], key),
+            ...(NO_ENGLISH.includes(key) ? [] : [englishField(f[1], item[key], item[key + '_en'], key)])]));
 }
 function showSection(key) {
     current = key;
@@ -186,7 +198,7 @@ function showSection(key) {
             const items = el('div', { className: 'items' }, ...(value || []).map(item => listItem(sub, item)));
             const add = el('button', { type: 'button', textContent: '+ Add new' });
             add.onclick = () => { items.append(listItem(sub, {})); dirty = true; };
-            const look = el('details', { className: 'looks' }, el('summary', { textContent: 'Text style (applies to all items)' }),
+            const look = el('details', { className: 'looks', open: key === 'address' }, el('summary', { textContent: 'Text style (applies to all items)' }),
                 ...Object.entries(sub).map(([k, f]) => styleBar(`${name}.${k}`, styles[`${name}.${k}`], f[0])));
             const set = el('fieldset', {}, el('legend', { textContent: label }), look, items, add);
             set.dataset.list = name;
@@ -199,6 +211,7 @@ function showSection(key) {
             form.append(box);
         } else {
             form.append(field(label, type, value, name));
+            if (type !== 'check') form.append(englishField(type, value, data[key][name + '_en'], name));
             // The browser tab title is plain text, so it has no style controls.
             if (type !== 'check' && name !== 'page_title') form.append(styleBar(name, styles[name]));
         }
@@ -214,7 +227,7 @@ async function collect() {
             out[name] = [...form.querySelectorAll(`[data-order="${name}"] .item`)].map(row => row.dataset.id);
         } else if (type === 'photos') {
             const set = form.querySelector(`[data-photos="${name}"]`);
-            out[name] = [...set.querySelectorAll('.item')].map(row => ({ photo: row.dataset.photo, caption: input(row, 'caption').value.trim() }));
+            out[name] = [...set.querySelectorAll('.item')].map(row => ({ photo: row.dataset.photo, caption: input(row, 'caption').value.trim(), caption_en: input(row, 'caption_en').value.trim() }));
             const files = [...input(set, name).files];
             if (files.length > 30) throw new Error('Add at most 30 photos at a time.');
             for (const [i, file] of files.entries()) {
@@ -223,7 +236,8 @@ async function collect() {
             }
         } else if (type === 'list') {
             out[name] = [...form.querySelectorAll(`[data-list="${name}"] .item`)]
-                .map(item => Object.fromEntries(Object.keys(sub).map(k => [k, input(item, k).value.trim()])))
+                .map(item => Object.fromEntries(Object.keys(sub).flatMap(k => [[k, input(item, k).value.trim()],
+                    ...(input(item, k + '_en')?.value.trim() ? [[k + '_en', input(item, k + '_en').value.trim()]] : [])])))
                 .filter(item => Object.values(item).some(Boolean));
         } else if (type === 'check') {
             out[name] = input(form, name).checked ? '1' : '';
@@ -233,6 +247,8 @@ async function collect() {
             if (file) out[name] = await uploadImage(file);
         } else {
             out[name] = input(form, name).value.trim();
+            const english = input(form, name + '_en')?.value.trim();
+            if (english) out[name + '_en'] = english;
         }
     }
     const styles = collectStyles(form);
@@ -286,12 +302,33 @@ $('edit').addEventListener('click', event => {
 window.addEventListener('beforeunload', event => { if (dirty) event.preventDefault(); });
 
 // ---------- Login ----------
-async function start(login, remember) {
+// The token is stored on this device only, encrypted with the admin password. It is never put in the repository.
+const VAULT = 'ps_vault:' + location.pathname;
+const bytesOf = text => Uint8Array.from(atob(text), c => c.charCodeAt(0));
+async function keyFor(password, salt) {
+    const base = await crypto.subtle.importKey('raw', new TextEncoder().encode(password), 'PBKDF2', false, ['deriveKey']);
+    return crypto.subtle.deriveKey({ name: 'PBKDF2', salt, iterations: 600000, hash: 'SHA-256' }, base, { name: 'AES-GCM', length: 256 }, false, ['encrypt', 'decrypt']);
+}
+async function lock(login, password) {
+    const salt = crypto.getRandomValues(new Uint8Array(16)), iv = crypto.getRandomValues(new Uint8Array(12));
+    const sealed = await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, await keyFor(password, salt), new TextEncoder().encode(JSON.stringify(login)));
+    localStorage.setItem(VAULT, JSON.stringify({ salt: toBase64(salt), iv: toBase64(iv), data: toBase64(new Uint8Array(sealed)) }));
+}
+async function unlock(password) {
+    const vault = JSON.parse(localStorage.getItem(VAULT));
+    try {
+        const plain = await crypto.subtle.decrypt({ name: 'AES-GCM', iv: bytesOf(vault.iv) }, await keyFor(password, bytesOf(vault.salt)), bytesOf(vault.data));
+        return JSON.parse(new TextDecoder().decode(plain));
+    } catch {
+        throw new Error('Wrong password.');
+    }
+}
+async function start(login) {
     session = login;
     const [user, repo, content] = await Promise.all([api('/user'), api(repoPath()), readContent()]);
     if (!repo.permissions?.push) throw new Error('This account cannot edit that repository.');
     data = content.json;
-    if (remember !== undefined) (remember ? localStorage : sessionStorage).setItem(STORE, JSON.stringify(session));
+    sessionStorage.setItem(STORE, JSON.stringify(session));
     $('who').replaceChildren(el('img', { src: user.avatar_url, alt: '' }), 'Admin · ' + (user.name || user.login));
     $('tabs').replaceChildren(...Object.entries(SCHEMA).map(([key, [title]]) => {
         const tab = el('a', { href: '#' + key, textContent: title });
@@ -307,29 +344,60 @@ async function start(login, remember) {
     showSection('general');
 }
 function failed(error) {
-    localStorage.removeItem(STORE);
     sessionStorage.removeItem(STORE);
     $('loginError').textContent = error.message;
     $('loginError').hidden = false;
 }
-$('loginForm').addEventListener('submit', event => {
-    event.preventDefault();
-    const f = event.target.elements;
-    $('loginError').hidden = true;
-    start({ owner: f.owner.value.trim(), repo: f.repo.value.trim(), branch: f.branch.value.trim(), token: f.token.value.trim() }, f.remember.checked).catch(failed);
+function showLogin() {
+    const hasVault = !!localStorage.getItem(VAULT);
+    $('unlockForm').hidden = !hasVault;
+    $('setupForm').hidden = hasVault;
+}
+// Runs one login attempt at a time.
+function attempt(form, work) {
+    form.addEventListener('submit', async event => {
+        event.preventDefault();
+        const button = form.querySelector('button.primary');
+        button.disabled = true;
+        $('loginError').hidden = true;
+        try { await work(form.elements); form.reset(); } catch (error) { failed(error); }
+        button.disabled = false;
+    });
+}
+attempt($('unlockForm'), async f => start(await unlock(f.password.value)));
+attempt($('setupForm'), async f => {
+    if (f.password.value !== f.password2.value) throw new Error('The two passwords do not match.');
+    const login = { owner: f.owner.value.trim(), repo: f.repo.value.trim(), branch: f.branch.value.trim(), token: f.token.value.trim() };
+    const password = f.password.value;
+    // Check the token first, then save it before the panel opens.
+    session = login;
+    await api(repoPath());
+    await lock(login, password);
+    showLogin();
+    await start(login);
 });
+$('reset').onclick = () => {
+    if (!confirm('Remove the saved login from this device and set it up again with a token?')) return;
+    localStorage.removeItem(VAULT);
+    showLogin();
+    fillRepository();
+};
 $('logout').onclick = () => {
-    localStorage.removeItem(STORE);
     sessionStorage.removeItem(STORE);
     location.reload();
 };
 
 // Fill in the repository from an address like username.github.io/repository/admin/
-if (location.hostname.endsWith('.github.io')) {
-    const f = $('loginForm').elements;
+function fillRepository() {
+    if (!location.hostname.endsWith('.github.io')) return;
+    const f = $('setupForm').elements;
     const first = location.pathname.split('/')[1];
     f.owner.value = location.hostname.split('.')[0];
     f.repo.value = first && first !== 'admin' ? first : location.hostname;
 }
-const saved = sessionStorage.getItem(STORE) || localStorage.getItem(STORE);
-if (saved) start(JSON.parse(saved)).catch(failed);
+// Older versions could keep the token unencrypted on the device. Remove it.
+localStorage.removeItem(STORE);
+showLogin();
+fillRepository();
+const active = sessionStorage.getItem(STORE);
+if (active) start(JSON.parse(active)).catch(failed);
