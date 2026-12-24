@@ -364,27 +364,27 @@
       {
         "photo": "uploads/2d771d1ce655c9a4aa37baaf.jpg",
         "caption": "২০২৩ ঈদ সামগ্রী",
-        "caption_en": ""
+        "caption_en": "Eid items 2023"
       },
       {
         "photo": "uploads/dff1b10e3ba32227b5749e00.jpg",
         "caption": "২০২৪ ঈদ সামগ্রী",
-        "caption_en": ""
+        "caption_en": "Eid items for 2024"
       },
       {
         "photo": "uploads/0409ad18a2fad4547fdf441e.jpg",
         "caption": "২০২৫ ঈদ সামগ্রী",
-        "caption_en": ""
+        "caption_en": "Eid items for 2025"
       },
       {
         "photo": "uploads/f82ef66dcee34770b56344ef.jpg",
         "caption": "২০২৬ ঈদ সামগ্রী",
-        "caption_en": ""
+        "caption_en": "Eid items for 2026"
       },
       {
         "photo": "uploads/de4d237c929e2c1bb770965f.jpg",
         "caption": "ইফতার ২০২৬",
-        "caption_en": ""
+        "caption_en": "Iftar 2026"
       }
     ],
     "_style": {
@@ -393,6 +393,7 @@
         "bold": "",
         "underline": false
       }
-    }
+    },
+    "intro_en": "Some moments from our activities."
   }
 }
