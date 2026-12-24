@@ -358,24 +358,29 @@
     "intro": "আমাদের কার্যক্রমের কিছু মুহূর্ত।",
     "photos": [
       {
-        "photo": "uploads/f82ef66dcee34770b56344ef.jpg",
-        "caption": "২০২২ ঈদ সামগ্রী"
-      },
-      {
         "photo": "uploads/2d771d1ce655c9a4aa37baaf.jpg",
-        "caption": "২০২৩ ঈদ সামগ্রী"
+        "caption": "২০২৩ ঈদ সামগ্রী",
+        "caption_en": ""
       },
       {
         "photo": "uploads/dff1b10e3ba32227b5749e00.jpg",
-        "caption": "২০২৪ ঈদ সামগ্রী"
+        "caption": "২০২৪ ঈদ সামগ্রী",
+        "caption_en": ""
       },
       {
         "photo": "uploads/0409ad18a2fad4547fdf441e.jpg",
-        "caption": "২০২৫ ঈদ সামগ্রী"
+        "caption": "২০২৫ ঈদ সামগ্রী",
+        "caption_en": ""
+      },
+      {
+        "photo": "uploads/f82ef66dcee34770b56344ef.jpg",
+        "caption": "২০২৬ ঈদ সামগ্রী",
+        "caption_en": ""
       },
       {
         "photo": "uploads/de4d237c929e2c1bb770965f.jpg",
-        "caption": "ইফতার ২০২৬"
+        "caption": "ইফতার ২০২৬",
+        "caption_en": ""
       }
     ],
     "_style": {
