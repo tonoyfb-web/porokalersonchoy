@@ -360,6 +360,7 @@
     "eyebrow": "ফটো গ্যালারি",
     "heading": "গ্যালারি",
     "intro": "আমাদের কার্যক্রমের কিছু মুহূর্ত।",
+    "intro_en": "Some moments from our activities.",
     "photos": [
       {
         "photo": "uploads/2d771d1ce655c9a4aa37baaf.jpg",
@@ -393,7 +394,6 @@
         "bold": "",
         "underline": false
       }
-    },
-    "intro_en": "Some moments from our activities."
+    }
   }
 }
