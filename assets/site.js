@@ -14,3 +14,46 @@ links.querySelectorAll('a').forEach(a => {
         menu.textContent = '☰';
     });
 });
+
+// ---------- Gallery: side-by-side scrolling and in-page photo viewer ----------
+const strip = document.querySelector('.gallery');
+if (strip) {
+    const slider = strip.parentElement;
+    const scroll = step => strip.scrollBy({ left: step * strip.clientWidth * .8, behavior: 'smooth' });
+    slider.querySelector('.prev').onclick = () => scroll(-1);
+    slider.querySelector('.next').onclick = () => scroll(1);
+
+    const box = document.querySelector('.lightbox');
+    const photos = [...strip.querySelectorAll('figure')];
+    let index = 0, startX = null;
+    const show = i => {
+        index = (i + photos.length) % photos.length;
+        const source = photos[index].querySelector('img');
+        const big = box.querySelector('img');
+        big.src = source.getAttribute('src');
+        big.alt = source.alt;
+        const caption = photos[index].querySelector('figcaption');
+        box.querySelector('figcaption').textContent = `${caption ? caption.textContent + ' · ' : ''}${index + 1} / ${photos.length}`;
+    };
+    photos.forEach((figure, i) => figure.querySelector('a').addEventListener('click', event => {
+        event.preventDefault();
+        show(i);
+        box.showModal();
+        document.body.style.overflow = 'hidden';
+    }));
+    box.querySelector('.prev').onclick = () => show(index - 1);
+    box.querySelector('.next').onclick = () => show(index + 1);
+    box.querySelector('.close').onclick = () => box.close();
+    box.addEventListener('close', () => { document.body.style.overflow = ''; });
+    box.addEventListener('click', event => { if (event.target === box) box.close(); });
+    box.addEventListener('keydown', event => {
+        if (event.key === 'ArrowLeft') show(index - 1);
+        if (event.key === 'ArrowRight') show(index + 1);
+    });
+    box.addEventListener('touchstart', event => { startX = event.touches[0].clientX; }, { passive: true });
+    box.addEventListener('touchend', event => {
+        const moved = startX === null ? 0 : event.changedTouches[0].clientX - startX;
+        if (Math.abs(moved) > 50) show(index + (moved < 0 ? 1 : -1));
+        startX = null;
+    });
+}

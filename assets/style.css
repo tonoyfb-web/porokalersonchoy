@@ -25,7 +25,7 @@ scroll-padding-top:92px;
 
 body {
 margin:0;
-font-family:"Noto Sans Bengali","SolaimanLipi",sans-serif;
+font-family:"Hind Siliguri","SolaimanLipi",sans-serif;
 color:var(--ink);
 background:#fff;
 line-height:1.85;
@@ -877,3 +877,53 @@ x-t { overflow-wrap:anywhere; }
 /* address box in the middle */
 .contact-grid { grid-template-columns:minmax(0,570px); justify-content:center; }
 .contactbox h3:empty { display:none; }
+
+/* ---------- language button ---------- */
+.links { order:2; margin-left:auto; }
+.lang { order:3; flex:none; border:1px solid var(--blue); background:#fff; color:var(--blue); border-radius:999px; padding:3px 13px; font-size:13px; font-weight:700; cursor:pointer; }
+.menu { order:4; }
+@media(max-width:700px) { .lang { margin-left:auto; } .nav { gap:10px; } .brand strong { font-size:16px; } }
+
+/* ---------- gallery slider and viewer ---------- */
+.slider { position:relative; }
+.gallery { display:flex; grid-template-columns:none; gap:18px; overflow-x:auto; scroll-snap-type:x mandatory; padding-bottom:12px; }
+.gallery figure { flex:0 0 min(340px,82%); scroll-snap-align:start; }
+.slider > .arrow { position:absolute; top:42%; z-index:2; }
+.slider > .prev { left:-8px; }
+.slider > .next { right:-8px; }
+.arrow,.lightbox .close { width:42px; height:42px; border:0; border-radius:50%; background:#fff; color:var(--blue); font-size:26px; line-height:1; cursor:pointer; box-shadow:0 4px 16px rgba(0,30,60,.25); }
+.lightbox { width:100%; height:100%; max-width:100%; max-height:100%; margin:0; padding:12px; border:0; background:rgba(3,20,36,.94); color:#fff; }
+.lightbox[open] { display:flex; align-items:center; justify-content:space-between; gap:8px; }
+.lightbox figure { margin:0; flex:1; min-width:0; text-align:center; }
+.lightbox img { max-width:100%; max-height:82vh; border-radius:10px; }
+.lightbox figcaption { margin-top:8px; font-size:15px; }
+.lightbox .close { position:absolute; top:12px; right:12px; }
+.lightbox .arrow { flex:none; z-index:1; }
+@media(max-width:700px) { .lightbox .arrow { position:absolute; bottom:18px; } .lightbox .arrow.prev { left:18px; } .lightbox .arrow.next { right:18px; } .lightbox figure { flex-basis:100%; } }
+
+/* ---------- address card ---------- */
+.address-card { max-width:820px; margin:auto; background:#fff; border:1px solid var(--line); border-radius:24px; overflow:hidden; box-shadow:var(--shadow); }
+.address-top { display:flex; flex-direction:column; align-items:center; gap:8px; padding:22px 16px; text-align:center; color:#fff; background:linear-gradient(120deg,var(--blue),var(--deep)); }
+.address-top img { width:76px; height:76px; border-radius:50%; background:#fff; padding:3px; object-fit:contain; }
+.address-top h3 { margin:0; font-size:23px; }
+.address-grid { display:flex; flex-wrap:wrap; gap:14px; margin:0; padding:20px; }
+.address-grid > div { flex:1 1 300px; text-align:center; padding:14px; border-radius:14px; background:var(--paper); border-bottom:3px solid var(--orange); overflow-wrap:anywhere; }
+.address-grid dt { font-size:13px; color:var(--muted); }
+.address-grid dd { margin:2px 0 0; font-size:18px; font-weight:700; color:var(--ink); }
+@media(max-width:700px) { .address-grid { padding:12px; gap:10px; } .address-grid > div { flex-basis:100%; } }
+
+/* ---------- compact footer ---------- */
+footer { padding:12px 0; line-height:1.45; }
+.foot { gap:8px; }
+.footbrand img { width:38px; height:38px; }
+
+/* use the menu button on tablets and small laptops so the header stays on one line */
+@media(min-width:701px) and (max-width:1100px) {
+.nav { height:82px; flex-wrap:nowrap; padding:0; }
+.menu { display:block; order:4; }
+.brand { margin-right:auto; }
+.links { display:none; position:absolute; top:82px; left:0; right:0; margin:0; padding:10px 20px 18px; background:#fff; box-shadow:0 15px 25px rgba(0,30,60,.13); flex-direction:column; align-items:stretch; gap:0; }
+.links.open { display:flex; }
+.links a { padding:10px 2px; border-bottom:1px solid var(--line); }
+.links .donate-link { margin-top:10px; text-align:center; }
+}
