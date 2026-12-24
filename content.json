@@ -39,7 +39,8 @@
     "facts": [
       {
         "value": "২০২২ ইং",
-        "label": "প্রতিষ্ঠাকাল"
+        "label": "প্রতিষ্ঠাকাল",
+        "label_en": "Established"
       },
       {
         "value": "একটি সেবামূলক সংগঠন",
@@ -360,7 +361,6 @@
     "eyebrow": "ফটো গ্যালারি",
     "heading": "গ্যালারি",
     "intro": "আমাদের কার্যক্রমের কিছু মুহূর্ত।",
-    "intro_en": "Some moments from our activities.",
     "photos": [
       {
         "photo": "uploads/2d771d1ce655c9a4aa37baaf.jpg",
@@ -388,6 +388,7 @@
         "caption_en": "Iftar 2026"
       }
     ],
+    "intro_en": "Some moments from our activities.",
     "_style": {
       "eyebrow": {
         "size": 150,
