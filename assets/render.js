@@ -97,9 +97,7 @@ ${map(String(s.body).split(/\n\s*\n/), p => `<p class="pre">${t('about', 'body',
         nav_journey: `${section('journey', '', s => `<div class="timeline">${map(s.items, i => `<div class="timeitem"><div class="timeyear">${li('journey', 'items', 'year', i.year)}</div><div><h3>${li('journey', 'items', 'title', i.title)}</h3><p class="pre">${li('journey', 'items', 'text', i.text)}</p></div></div>`)}</div>`)}${on('callout') ? `<section class="soft"><div class="wrap"><div class="callout"><div><h2>${t('callout', 'heading')}</h2><p class="pre">${t('callout', 'text')}</p></div>${link('contacts', 'contact-persons', t('callout', 'button'), 'btn white')}</div></div></section>` : ''}`,
         nav_gallery: section('gallery', '', s => {
             const photos = (s.photos || []).filter(p => imagePath(p.photo, ''));
-            return photos.length ? `<div class="slider"><button type="button" class="arrow prev" aria-label="${L('আগের ছবি')}">‹</button>
-<div class="gallery">${map(photos, p => `<figure><a href="${esc(p.photo)}"><img src="${esc(p.photo)}" alt="${esc(p.caption)}" loading="lazy"></a>${p.caption ? `<figcaption>${li('gallery', 'photos', 'caption', p.caption)}</figcaption>` : ''}</figure>`)}</div>
-<button type="button" class="arrow next" aria-label="${L('পরের ছবি')}">›</button></div>
+            return photos.length ? `<div class="gallery">${map(photos, p => `<figure><a href="${esc(p.photo)}"><img src="${esc(p.photo)}" alt="${esc(p.caption)}" loading="lazy"></a>${p.caption ? `<figcaption>${li('gallery', 'photos', 'caption', p.caption)}</figcaption>` : ''}</figure>`)}</div>
 <dialog class="lightbox" data-close="${L('বন্ধ করুন')}"><button type="button" class="close" aria-label="${L('বন্ধ করুন')}">×</button>
 <button type="button" class="arrow prev" aria-label="${L('আগের ছবি')}">‹</button><figure><img alt=""><figcaption></figcaption></figure>
 <button type="button" class="arrow next" aria-label="${L('পরের ছবি')}">›</button></dialog>`
@@ -132,6 +130,8 @@ ${faq}
 <div class="copyright">© ${new Date().getFullYear()} ${t('general', 'site_name')}${lang === 'en' ? '.' : '।'} ${t('general', 'copyright')}</div></div></footer>`;
 }
 
+if (lang === 'en') document.querySelector('#app p').textContent = 'Loading…';
+
 fetch('content.json', { cache: 'no-cache' })
     .then(r => { if (!r.ok) throw new Error(r.status); return r.json(); })
     .then(json => {
@@ -154,4 +154,7 @@ fetch('content.json', { cache: 'no-cache' })
         const target = location.hash && document.getElementById(location.hash.slice(1));
         if (target) target.scrollIntoView();
     })
-    .catch(() => { document.getElementById('app').innerHTML = '<p style="text-align:center;padding:40px">তথ্য লোড করা যায়নি। পাতাটি আবার লোড করুন।</p>'; });
+    .catch(() => {
+        const text = lang === 'en' ? 'Could not load the information. Please reload the page.' : 'তথ্য লোড করা যায়নি। পাতাটি আবার লোড করুন।';
+        document.getElementById('app').innerHTML = `<p style="text-align:center;padding:40px">${text}</p>`;
+    });

@@ -15,16 +15,11 @@ links.querySelectorAll('a').forEach(a => {
     });
 });
 
-// ---------- Gallery: side-by-side scrolling and in-page photo viewer ----------
-const strip = document.querySelector('.gallery');
-if (strip) {
-    const slider = strip.parentElement;
-    const scroll = step => strip.scrollBy({ left: step * strip.clientWidth * .8, behavior: 'smooth' });
-    slider.querySelector('.prev').onclick = () => scroll(-1);
-    slider.querySelector('.next').onclick = () => scroll(1);
-
+// ---------- Gallery: in-page photo viewer ----------
+const grid = document.querySelector('.gallery');
+if (grid) {
     const box = document.querySelector('.lightbox');
-    const photos = [...strip.querySelectorAll('figure')];
+    const photos = [...grid.querySelectorAll('figure')];
     let index = 0, startX = null;
     const show = i => {
         index = (i + photos.length) % photos.length;

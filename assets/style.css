@@ -1,3 +1,6 @@
+@font-face { font-family:"Tiro Bangla"; font-weight:400; font-display:swap; src:url("fonts/tiro-bangla-bengali-400-normal.woff2") format("woff2"); unicode-range:U+0951-0952,U+0964-0965,U+0980-09FE,U+1CD0,U+200C-200D,U+20B9,U+25CC,U+A8F1; }
+@font-face { font-family:"Tiro Bangla"; font-weight:400; font-display:swap; src:url("fonts/tiro-bangla-latin-400-normal.woff2") format("woff2"); unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+FEFF,U+FFFD; }
+@font-face { font-family:"Tiro Bangla"; font-weight:400; font-display:swap; src:url("fonts/tiro-bangla-latin-ext-400-normal.woff2") format("woff2"); unicode-range:U+0100-02BA,U+1E00-1E9F,U+1EF2-1EFF,U+20A0-20AB,U+20AD-20C0; }
 :root {
 --blue:#075aa5;
 --blue2:#0875bd;
@@ -25,7 +28,7 @@ scroll-padding-top:92px;
 
 body {
 margin:0;
-font-family:"Hind Siliguri","SolaimanLipi",sans-serif;
+font-family:"Tiro Bangla","SolaimanLipi",serif;
 color:var(--ink);
 background:#fff;
 line-height:1.85;
@@ -193,7 +196,7 @@ font-size:clamp(48px,7vw,82px);
 line-height:1.22;
 margin:18px 0 8px;
 font-weight:900;
-letter-spacing:-1px;
+letter-spacing:0;
 }
 
 .hero .subtitle {
@@ -884,13 +887,7 @@ x-t { overflow-wrap:anywhere; }
 .menu { order:4; }
 @media(max-width:700px) { .lang { margin-left:auto; } .nav { gap:10px; } .brand strong { font-size:16px; } }
 
-/* ---------- gallery slider and viewer ---------- */
-.slider { position:relative; }
-.gallery { display:flex; grid-template-columns:none; gap:18px; overflow-x:auto; scroll-snap-type:x mandatory; padding-bottom:12px; }
-.gallery figure { flex:0 0 min(340px,82%); scroll-snap-align:start; }
-.slider > .arrow { position:absolute; top:42%; z-index:2; }
-.slider > .prev { left:-8px; }
-.slider > .next { right:-8px; }
+/* ---------- photo viewer ---------- */
 .arrow,.lightbox .close { width:42px; height:42px; border:0; border-radius:50%; background:#fff; color:var(--blue); font-size:26px; line-height:1; cursor:pointer; box-shadow:0 4px 16px rgba(0,30,60,.25); }
 .lightbox { width:100%; height:100%; max-width:100%; max-height:100%; margin:0; padding:12px; border:0; background:rgba(3,20,36,.94); color:#fff; }
 .lightbox[open] { display:flex; align-items:center; justify-content:space-between; gap:8px; }
