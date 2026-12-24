@@ -23,7 +23,7 @@ function styled(style, html) {
 const withGallery = c => {
     c.gallery = { show: '1', eyebrow: 'ফটো গ্যালারি', heading: 'গ্যালারি', intro: 'আমাদের সংগঠনের কিছু মুহূর্ত।', photos: [], ...c.gallery };
     c.menu.nav_gallery ??= 'গ্যালারি';
-    if (c.donate.intro === 'সংগঠনের জন্য অনুদান পাঠানোর তথ্য নিচের ব্যানারে দেওয়া হয়েছে।') c.donate.intro = 'সংগঠনের জন্য অনুদান পাঠানোর তথ্য নিচে দেওয়া হয়েছে।';
+    if (String(c.donate.intro).normalize() === 'সংগঠনের জন্য অনুদান পাঠানোর তথ্য নিচের ব্যানারে দেওয়া হয়েছে।'.normalize()) c.donate.intro = 'সংগঠনের জন্য অনুদান পাঠানোর তথ্য নিচে দেওয়া হয়েছে।';
     return c;
 };
 // Saved menu order; a gallery button that was never placed goes just before Donation.
@@ -104,7 +104,8 @@ ${map(String(s.body).split(/\n\s*\n/), p => `<p class="pre">${t('about', 'body',
                 : `<p class="empty-banner">${L('শীঘ্রই ছবি যুক্ত করা হবে।')}</p>`;
         }),
         nav_donate: `${section('donate', 'donation-banner-section', s => (s.accounts || []).length
-            ? `<div class="cards accounts">${map(s.accounts, i => `<article class="card"><h3>${li('donate', 'accounts', 'method', i.method)}</h3><p><b>${li('donate', 'accounts', 'number', i.number)}</b></p><p class="pre">${li('donate', 'accounts', 'details', i.details)}</p></article>`)}</div>`
+            ? `<div class="cards accounts">${map(s.accounts, i => `<article class="card">${imagePath(i.photo, '') ? `<a class="account-photo" href="${esc(i.photo)}"><img src="${esc(i.photo)}" alt="${esc(i.method)}" loading="lazy"></a>` : ''}<h3>${li('donate', 'accounts', 'method', i.method)}</h3><p><b>${li('donate', 'accounts', 'number', i.number)}</b></p><p class="pre">${li('donate', 'accounts', 'details', i.details)}</p></article>`)}</div>
+            <dialog class="lightbox single" id="accountbox"><button type="button" class="close" aria-label="${L('বন্ধ করুন')}">×</button><figure><img alt=""></figure></dialog>`
             : `<p class="empty-banner">${L('অনুদানের তথ্য শীঘ্রই যুক্ত করা হবে।')}</p>`)}`,
         nav_contact: `${section('address', 'soft', s => `<div class="address-card"><div class="address-top"><img src="${esc(logo)}" alt=""><h3>${s.box_title ? t('address', 'box_title') : t('general', 'site_name')}</h3></div>
 <dl class="address-grid">${map(s.rows, i => `<div><dt>${li('address', 'rows', 'label', i.label)}</dt><dd>${li('address', 'rows', 'value', i.value)}</dd></div>`)}</dl></div>`, 'contact')}`,

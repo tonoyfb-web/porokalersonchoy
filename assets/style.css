@@ -924,3 +924,8 @@ footer { padding:12px 0; line-height:1.45; }
 .links a { padding:10px 2px; border-bottom:1px solid var(--line); }
 .links .donate-link { margin-top:10px; text-align:center; }
 }
+
+/* ---------- account photos ---------- */
+.accounts .card { text-align:center; }
+.account-photo { display:block; margin-bottom:14px; }
+.account-photo img { display:block; width:100%; height:180px; object-fit:contain; border-radius:12px; background:var(--paper); }

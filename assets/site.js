@@ -52,3 +52,16 @@ if (grid) {
         startX = null;
     });
 }
+
+// ---------- Donation: open an account photo within the page ----------
+const accountBox = document.getElementById('accountbox');
+if (accountBox) {
+    document.querySelectorAll('.account-photo').forEach(link => link.addEventListener('click', event => {
+        event.preventDefault();
+        const big = accountBox.querySelector('img');
+        big.src = link.getAttribute('href');
+        big.alt = link.querySelector('img').alt;
+        accountBox.showModal();
+    }));
+    accountBox.addEventListener('click', event => { if (event.target.tagName !== 'IMG') accountBox.close(); });
+}
