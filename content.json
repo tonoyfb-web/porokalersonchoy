@@ -234,16 +234,19 @@
     "intro": "সংগঠনের জন্য অনুদান পাঠানোর তথ্য নিচে দেওয়া হয়েছে",
     "accounts": [
       {
+        "photo": "uploads/559cc0fa32fcd233640050a7.jpg",
         "method": "ডাচ্-বাংলা ব্যাংক / এজেন্ট",
         "number": "A/C নম্বর: 7017345037947",
         "details": ""
       },
       {
+        "photo": "uploads/cd2f68ef1aec4d1350831364.jpg",
         "method": "বিকাশ",
         "number": "০১৮১৩-৭৪২৫৭৮",
         "details": ""
       },
       {
+        "photo": "uploads/066ae4925474129e2719ac4f.jpg",
         "method": "নগদ",
         "number": "০১৯১৩-২২২৫২১",
         "details": ""
