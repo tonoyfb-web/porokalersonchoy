@@ -4,9 +4,8 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex,nofollow">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; connect-src https://api.github.com; img-src 'self' https://avatars.githubusercontent.com https://raw.githubusercontent.com; object-src 'none'; base-uri 'none'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src https://api.github.com https://api.mymemory.translated.net; img-src 'self' https://avatars.githubusercontent.com https://raw.githubusercontent.com; object-src 'none'; base-uri 'none'; form-action 'self'">
 <title>Admin Panel</title>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&display=swap">
 <link rel="stylesheet" href="admin.css">
 </head>
 <body>
@@ -31,7 +30,7 @@
 </form>
 </main>
 <div id="panel" hidden>
-<header><b class="who" id="who"></b><span><a href="../" target="_blank" rel="noopener">View website ↗</a><button id="logout" type="button">Log out</button></span></header>
+<header><b class="who" id="who"></b><span><a href="../" target="_blank" rel="noopener">View website ↗</a><button id="translate" type="button">Fill missing English</button><button id="logout" type="button">Log out</button></span></header>
 <div class="layout"><nav id="tabs"></nav><main><p class="flash" id="message" hidden></p><h1 id="title"></h1><form id="edit"></form></main></div>
 </div>
 <script src="../assets/en.js"></script>

@@ -301,6 +301,92 @@ $('edit').addEventListener('click', event => {
 });
 window.addEventListener('beforeunload', event => { if (dirty) event.preventDefault(); });
 
+// ---------- Fill missing English ----------
+const needsEnglish = text => /[\u0985-\u09b9\u09ce\u09dc-\u09df]/.test(text);
+const builtIn = new Set(Object.keys(EN).map(text => text.normalize()));
+// Every Bangla text that would still show on the English site.
+function missingEnglish(content) {
+    const found = [];
+    const check = (object, key) => {
+        const text = String(object[key] || '').replace(/\r/g, '').trim();
+        if (needsEnglish(text) && !String(object[key + '_en'] || '').trim() && !builtIn.has(text.normalize())) found.push({ object, key, text });
+    };
+    for (const [section, [, fields]] of Object.entries(SCHEMA)) {
+        for (const [name, [, type, sub]] of Object.entries(fields)) {
+            if (type === 'text' || type === 'area') check(content[section], name);
+            if (type === 'list' || type === 'photos') {
+                for (const item of content[section][name] || []) Object.keys(sub).filter(k => !NO_ENGLISH.includes(k)).forEach(k => check(item, k));
+            }
+        }
+    }
+    return found;
+}
+// The translation service accepts at most 500 bytes at a time.
+function pieces(line) {
+    const out = [''];
+    for (const word of line.split(' ')) {
+        const joined = out.at(-1) ? out.at(-1) + ' ' + word : word;
+        if (new TextEncoder().encode(joined).length <= 450) out[out.length - 1] = joined;
+        else out.push(word);
+    }
+    return out.filter(Boolean);
+}
+async function translate(text) {
+    const lines = [];
+    for (const line of text.replaceAll('**', '').split('\n')) {
+        const parts = [];
+        for (const piece of pieces(line.trim())) {
+            const response = await fetch('https://api.mymemory.translated.net/get?langpair=bn%7Cen&q=' + encodeURIComponent(piece));
+            const result = response.ok ? await response.json() : null;
+            const english = result?.responseData?.translatedText;
+            if (Number(result?.responseStatus) !== 200 || result.quotaFinished || !english || /MYMEMORY WARNING/i.test(english)) {
+                throw new Error('The free translation service did not answer or reached its daily limit.');
+            }
+            const box = document.createElement('textarea');
+            box.innerHTML = english;
+            parts.push(box.value);
+        }
+        lines.push(parts.join(' '));
+    }
+    return lines.join('\n');
+}
+$('translate').onclick = async () => {
+    if (busy) return;
+    if (dirty) return message('Save your changes first.', true);
+    busy = true;
+    const button = $('translate');
+    button.disabled = true;
+    try {
+        const latest = await readContent();
+        const list = missingEnglish(latest.json);
+        if (!list.length) {
+            message('Nothing is missing. Every text already has English.');
+        } else {
+            let done = 0, problem = '';
+            try {
+                for (const entry of list) {
+                    button.textContent = `Translating ${done + 1} of ${list.length}…`;
+                    entry.object[entry.key + '_en'] = await translate(entry.text);
+                    done++;
+                }
+            } catch (error) {
+                problem = error.message;
+            }
+            if (done) {
+                await writeFile('content.json', new TextEncoder().encode(JSON.stringify(latest.json, null, 2) + '\n'), 'Add English text', latest.sha);
+                data = latest.json;
+                showSection(current);
+            }
+            message(problem ? `${done} of ${list.length} texts translated. ${problem} Try again later.` : `${done} texts translated. Please check names and spellings in the English boxes.`, !!problem);
+        }
+    } catch (error) {
+        message(error.message, true);
+    }
+    button.disabled = false;
+    button.textContent = 'Fill missing English';
+    busy = false;
+};
+
 // ---------- Login ----------
 // The token is stored on this device only, encrypted with the admin password. It is never put in the repository.
 const VAULT = 'ps_vault:' + location.pathname;
