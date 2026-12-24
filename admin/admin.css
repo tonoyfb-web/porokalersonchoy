@@ -52,3 +52,4 @@ h2 { font-size:18px; color:#075aa5; }
 .item img.thumb { display:block; width:160px; height:120px; object-fit:cover; border-radius:10px; margin-bottom:10px; }
 .english { margin:-4px 0 12px; font-weight:400; color:#64798b; font-size:13px; }
 header span { flex-wrap:wrap; justify-content:flex-end; }
+.itemphoto { margin-bottom:12px; }

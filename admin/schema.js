@@ -381,9 +381,13 @@ const SCHEMA = {
                 "area"
             ],
             "accounts": [
-                "Accounts as text (bank, bKash, Nagad)",
+                "Bank, bKash, Nagad accounts",
                 "list",
                 {
+                    "photo": [
+                        "Photo (logo, QR code or passbook)",
+                        "photo"
+                    ],
                     "method": [
                         "Method (e.g. bKash)",
                         "text"

@@ -29,7 +29,7 @@ const toBase64 = bytes => {
 const withGallery = c => {
     c.gallery = { show: '1', eyebrow: 'ফটো গ্যালারি', heading: 'গ্যালারি', intro: 'আমাদের সংগঠনের কিছু মুহূর্ত।', photos: [], ...c.gallery };
     c.menu.nav_gallery ??= 'গ্যালারি';
-    if (c.donate.intro === 'সংগঠনের জন্য অনুদান পাঠানোর তথ্য নিচের ব্যানারে দেওয়া হয়েছে।') c.donate.intro = 'সংগঠনের জন্য অনুদান পাঠানোর তথ্য নিচে দেওয়া হয়েছে।';
+    if (String(c.donate.intro).normalize() === 'সংগঠনের জন্য অনুদান পাঠানোর তথ্য নিচের ব্যানারে দেওয়া হয়েছে।'.normalize()) c.donate.intro = 'সংগঠনের জন্য অনুদান পাঠানোর তথ্য নিচে দেওয়া হয়েছে।';
     return c;
 };
 // Read straight from the repository, so new uploads show before GitHub Pages has updated.
@@ -111,7 +111,16 @@ function englishField(type, bangla, value, name) {
     box.querySelector('input,textarea').placeholder = auto ? 'Automatic: ' + auto : 'English text (optional)';
     return box;
 }
-const NO_ENGLISH = ['icon', 'number', 'phone'];
+const NO_ENGLISH = ['icon', 'number', 'phone', 'photo'];
+// A photo inside a list item (for example a bKash QR code).
+function photoField(label, path) {
+    const box = el('div', { className: 'itemphoto' }, el('label', {}, label,
+        el('input', { type: 'file', name: 'photo', accept: 'image/jpeg,image/png,image/webp' })));
+    box.dataset.photo = path || '';
+    if (path) box.append(el('img', { className: 'thumb', src: preview(path), alt: '' }),
+        el('label', { className: 'check' }, el('input', { type: 'checkbox', name: 'remove_photo' }), ' Remove photo'));
+    return box;
+}
 function field(label, type, value, name) {
     if (type === 'check') return el('label', { className: 'check' }, el('input', { type: 'checkbox', name, checked: !!value }), ' ' + label);
     const input = type === 'area' ? el('textarea', { rows: 3 }) : el('input', { type: 'text' });
@@ -158,7 +167,7 @@ function listItem(fields, item) {
     };
     return el('div', { className: 'item' },
         el('div', { className: 'tools' }, button('↑', 'up'), button('↓', 'down'), button('Delete', 'remove', 'danger')),
-        ...Object.entries(fields).flatMap(([key, f]) => [field(f[0], f[1], item[key], key),
+        ...Object.entries(fields).flatMap(([key, f]) => f[1] === 'photo' ? [photoField(f[0], item[key])] : [field(f[0], f[1], item[key], key),
             ...(NO_ENGLISH.includes(key) ? [] : [englishField(f[1], item[key], item[key + '_en'], key)])]));
 }
 function showSection(key) {
@@ -199,7 +208,7 @@ function showSection(key) {
             const add = el('button', { type: 'button', textContent: '+ Add new' });
             add.onclick = () => { items.append(listItem(sub, {})); dirty = true; };
             const look = el('details', { className: 'looks', open: key === 'address' }, el('summary', { textContent: 'Text style (applies to all items)' }),
-                ...Object.entries(sub).map(([k, f]) => styleBar(`${name}.${k}`, styles[`${name}.${k}`], f[0])));
+                ...Object.entries(sub).filter(([, f]) => f[1] !== 'photo').map(([k, f]) => styleBar(`${name}.${k}`, styles[`${name}.${k}`], f[0])));
             const set = el('fieldset', {}, el('legend', { textContent: label }), look, items, add);
             set.dataset.list = name;
             form.append(set);
@@ -235,10 +244,22 @@ async function collect() {
                 out[name].push({ photo: await uploadImage(await shrink(file)), caption: '' });
             }
         } else if (type === 'list') {
-            out[name] = [...form.querySelectorAll(`[data-list="${name}"] .item`)]
-                .map(item => Object.fromEntries(Object.keys(sub).flatMap(k => [[k, input(item, k).value.trim()],
-                    ...(input(item, k + '_en')?.value.trim() ? [[k + '_en', input(item, k + '_en').value.trim()]] : [])])))
-                .filter(item => Object.values(item).some(Boolean));
+            out[name] = [];
+            for (const item of form.querySelectorAll(`[data-list="${name}"] .item`)) {
+                const row = {};
+                for (const [k, f] of Object.entries(sub)) {
+                    if (f[1] === 'photo') {
+                        const box = item.querySelector('.itemphoto'), file = input(box, 'photo').files[0];
+                        row[k] = input(box, 'remove_photo')?.checked ? '' : box.dataset.photo;
+                        if (file) row[k] = await uploadImage(await shrink(file));
+                        continue;
+                    }
+                    row[k] = input(item, k).value.trim();
+                    const english = input(item, k + '_en')?.value.trim();
+                    if (english) row[k + '_en'] = english;
+                }
+                if (Object.values(row).some(Boolean)) out[name].push(row);
+            }
         } else if (type === 'check') {
             out[name] = input(form, name).checked ? '1' : '';
         } else if (type === 'image') {
@@ -275,7 +296,7 @@ $('edit').addEventListener('submit', async event => {
         if (JSON.stringify(latest.json[key]) !== JSON.stringify(data[key])) {
             throw new Error('This section was changed somewhere else. Copy your edits, reload the page and try again.');
         }
-        const before = (latest.json[key].photos || []).map(p => p.photo);
+        const before = [...(latest.json[key].photos || []), ...(latest.json[key].accounts || [])].map(p => p.photo).filter(Boolean);
         latest.json[key] = await collect();
         await writeFile('content.json', new TextEncoder().encode(JSON.stringify(latest.json, null, 2) + '\n'), `Update ${key}`, latest.sha);
         data = latest.json;
