@@ -60,6 +60,32 @@ function toEnglish(value) {
     return /^[০-৯0-9 +\-()]+$/.test(key) ? key.replace(/[০-৯]/g, d => '০১২৩৪৫৬৭৮৯'.indexOf(d)) : value;
 }
 
+// Turns what was typed in the admin panel into a safe web address, or '' if it is not valid.
+const toDigits = v => String(v).replace(/[০-৯]/g, d => '০১২৩৪৫৬৭৮৯'.indexOf(d));
+function socialUrl(kind, value) {
+    let text = String(value || '').trim();
+    if (!text) return '';
+    if (kind === 'whatsapp' && /^\+?[\d০-৯\s()-]+$/.test(text)) {
+        let number = toDigits(text).replace(/\D/g, '');
+        if (number.startsWith('01')) number = '88' + number;
+        return number.length >= 10 ? 'https://wa.me/' + number : '';
+    }
+    if (!/^[a-z]+:/i.test(text)) text = 'https://' + text;
+    try {
+        const url = new URL(text);
+        const hosts = kind === 'facebook' ? /(^|\.)(facebook\.com|fb\.com|fb\.me)$/ : /^(wa\.me|(api\.|chat\.|www\.)?whatsapp\.com)$/;
+        return url.protocol === 'https:' && hosts.test(url.hostname) ? url.href : '';
+    } catch {
+        return '';
+    }
+}
+function socialIcons(g) {
+    const links = [['facebook', 'Facebook'], ['whatsapp', 'WhatsApp']]
+        .map(([kind, name]) => [kind, name, socialUrl(kind, g[kind])])
+        .filter(([, , url]) => url);
+    return links.length ? `<div class="social">${links.map(([kind, name, url]) => `<a class="${kind}" href="${esc(url)}" target="_blank" rel="noopener" aria-label="${name}" title="${name}"><img src="assets/${kind}.svg" alt=""></a>`).join('')}</div>` : '';
+}
+
 function page(c) {
     // t: one field of a section. li: one field of a list item, styled the same for every item.
     const t = (s, f, html) => styled((c[s]._style || {})[f], html ?? esc(c[s][f]));
@@ -121,13 +147,13 @@ ${map(String(s.body).split(/\n\s*\n/), p => `<p class="pre">${t('about', 'body',
 <main>
 <section class="hero" id="home"><div class="wrap hero-grid"><div>
 ${h.badge ? `<span class="pill">${t('hero', 'badge')}</span>` : ''}<h1>${t('hero', 'title')}</h1><p class="subtitle">${t('hero', 'subtitle')}</p><p class="place">${t('hero', 'place')}</p>
-<div class="actions">${link('about', 'about', t('hero', 'button1'), 'btn')}${link('donate', 'donate', t('hero', 'button2'), 'btn white')}</div>
+<div class="actions">${link('about', 'about', t('hero', 'button1'), 'btn')}${link('donate', 'donate', t('hero', 'button2'), 'btn white')}${socialIcons(g)}</div>
 </div><div class="hero-mark"><img src="${esc(logo)}" alt="${esc(g.site_name)}"></div></div></section>
 ${(h.facts || []).length ? `<div class="wrap trust-strip"><div class="quickfacts">${map(h.facts, i => `<div class="quickfact"><b>${li('hero', 'facts', 'value', i.value)}</b><span>${li('hero', 'facts', 'label', i.label)}</span></div>`)}</div></div>` : ''}
 ${order.map(id => blocks[id] || '').join('')}
 ${faq}
 </main>
-<footer><div class="wrap foot"><div class="footbrand"><img src="${esc(logo)}" alt=""><span><b>${t('general', 'site_name')}</b><br><small>${t('general', 'tagline')} · ${t('general', 'motto_en')}</small></span></div>
+<footer><div class="wrap foot"><div class="footbrand"><img src="${esc(logo)}" alt=""><span><b>${t('general', 'site_name')}</b><br><small>${t('general', 'tagline')} <span class="motto-en">· ${t('general', 'motto_en')}</span></small></span>${socialIcons(g)}</div>
 <div class="copyright">© ${new Date().getFullYear()} ${t('general', 'site_name')}${lang === 'en' ? '.' : '।'} ${t('general', 'copyright')}</div></div></footer>`;
 }
 
