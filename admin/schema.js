@@ -29,6 +29,14 @@ const SCHEMA = {
             "copyright": [
                 "Footer copyright text",
                 "text"
+            ],
+            "facebook": [
+                "Facebook page link (e.g. https://www.facebook.com/yourpage)",
+                "link"
+            ],
+            "whatsapp": [
+                "WhatsApp number (e.g. 01813742578) or WhatsApp link",
+                "link"
             ]
         }
     ],

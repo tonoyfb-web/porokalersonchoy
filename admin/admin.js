@@ -35,17 +35,22 @@ const withGallery = c => {
 // Read straight from the repository, so new uploads show before GitHub Pages has updated.
 const preview = path => `https://raw.githubusercontent.com/${encodeURIComponent(session.owner)}/${encodeURIComponent(session.repo)}/${encodeURIComponent(session.branch)}/${path}`;
 // Shrinks large camera photos in the browser before uploading.
-async function shrink(file) {
+async function shrink(file, keepTransparency) {
     let image;
     try { image = await createImageBitmap(file, { imageOrientation: 'from-image' }); }
     catch { throw new Error(`"${file.name}" could not be opened. Use a JPG, PNG or WEBP photo.`); }
-    const scale = Math.min(1, 1600 / Math.max(image.width, image.height));
+    // A PNG logo stays a PNG, so its see-through background is kept.
+    const png = keepTransparency && (file.type === 'image/png' || file.type === 'image/webp');
+    const scale = Math.min(1, (png ? 800 : 1600) / Math.max(image.width, image.height));
     const canvas = Object.assign(document.createElement('canvas'), { width: Math.round(image.width * scale), height: Math.round(image.height * scale) });
     const context = canvas.getContext('2d');
-    context.fillStyle = '#fff';
-    context.fillRect(0, 0, canvas.width, canvas.height);
+    if (!png) {
+        context.fillStyle = '#fff';
+        context.fillRect(0, 0, canvas.width, canvas.height);
+    }
     context.drawImage(image, 0, 0, canvas.width, canvas.height);
-    return new Promise(done => canvas.toBlob(blob => done(new File([blob], 'photo.jpg', { type: 'image/jpeg' })), 'image/jpeg', 0.85));
+    const type = png ? 'image/png' : 'image/jpeg';
+    return new Promise(done => canvas.toBlob(blob => done(new File([blob], png ? 'photo.png' : 'photo.jpg', { type })), type, 0.85));
 }
 // Removes the file of a deleted photo, unless something else still uses it.
 async function deleteUnused(paths) {
@@ -220,9 +225,9 @@ function showSection(key) {
             form.append(box);
         } else {
             form.append(field(label, type, value, name));
-            if (type !== 'check') form.append(englishField(type, value, data[key][name + '_en'], name));
+            if (type !== 'check' && type !== 'link') form.append(englishField(type, value, data[key][name + '_en'], name));
             // The browser tab title is plain text, so it has no style controls.
-            if (type !== 'check' && name !== 'page_title') form.append(styleBar(name, styles[name]));
+            if (type !== 'check' && type !== 'link' && name !== 'page_title') form.append(styleBar(name, styles[name]));
         }
     }
     form.append(el('div', { className: 'savebar' }, el('button', { className: 'primary', textContent: 'Save changes' })));
@@ -251,7 +256,7 @@ async function collect() {
                     if (f[1] === 'photo') {
                         const box = item.querySelector('.itemphoto'), file = input(box, 'photo').files[0];
                         row[k] = input(box, 'remove_photo')?.checked ? '' : box.dataset.photo;
-                        if (file) row[k] = await uploadImage(await shrink(file));
+                        if (file) row[k] = await uploadImage(await shrink(file, true));
                         continue;
                     }
                     row[k] = input(item, k).value.trim();
